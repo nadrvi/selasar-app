@@ -40,6 +40,7 @@ export const formatPlaceForClient = (p: Record<string, unknown>) => {
 
     // Relational & metrics properties
     slug: p.slug,
+    updated_at: p.updated_at ?? null,
     avg_rating: p.avg_rating == null ? null : Number(p.avg_rating),
     price_min: p.price_min,
     price_max: p.price_max,

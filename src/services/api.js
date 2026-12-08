@@ -2,6 +2,7 @@
  * Selasar API Client Service
  * Menghubungkan Frontend React ke Backend Hono.js & PostgreSQL (selasar-db)
  */
+import { clearAuthSession } from '../utils/authSession';
 
 export const API_BASE_URL =
   import.meta.env.DEV ? import.meta.env.VITE_API_URL || '' : '';
@@ -48,9 +49,7 @@ async function fetchAPI(endpoint, options = {}) {
         ['/api/auth/session', '/api/auth/register/social'].includes(endpoint)
       )
     ) {
-      localStorage.removeItem('authToken');
-      localStorage.removeItem('isLoggedIn');
-      localStorage.removeItem('selasarUser');
+      clearAuthSession();
     }
     throw new Error(`HTTP_${res.status}: ${errBody?.message || res.statusText}`);
   }
@@ -89,6 +88,20 @@ export async function fetchPlaces(filters = {}) {
   }
   if (!Array.isArray(res.data)) {
     throw new Error('INVALID_RESPONSE: Data tempat dari backend tidak valid');
+  }
+  return res.data;
+}
+
+export async function fetchCities() {
+  const res = await fetchAPI('/api/cities');
+  if (!res.success) {
+    throw new Error(`API_ERROR: ${res.message || 'Gagal memuat daftar kota'}`);
+  }
+  if (
+    !Array.isArray(res.data) ||
+    res.data.some((city) => typeof city?.name !== 'string')
+  ) {
+    throw new Error('INVALID_RESPONSE: Daftar kota dari backend tidak valid');
   }
   return res.data;
 }
@@ -166,6 +179,10 @@ export async function fetchUserProfile(identifier) {
     throw new Error(`API_ERROR: ${res.message || 'Gagal memuat profil user'}`);
   }
   return res.data;
+}
+
+export async function fetchCurrentUserProfile() {
+  return await fetchAPI('/api/users/me');
 }
 
 /**

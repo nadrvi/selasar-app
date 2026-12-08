@@ -15,6 +15,7 @@ import {
 } from "../data/firebase";
 import { useTheme } from "../context/ThemeContext";
 import { apiFirebaseSession } from "../services/api";
+import { touchAuthSession } from "../utils/authSession";
 
 import logoSelasar from "../assets/Logo.png";
 import Daun from "../assets/Daun.png";
@@ -49,6 +50,18 @@ export default function Login() {
   const location = useLocation();
   const { darkMode, toggleDarkMode } = useTheme();
   const modalScrollRef = useRef(null);
+  const searchIntent =
+    typeof location.state?.searchIntent === "string"
+      ? location.state.searchIntent.slice(0, 120).trim()
+      : "";
+
+  const navigateAfterAuth = () => {
+    const destination = searchIntent ? "/searching" : "/beranda";
+    const options = searchIntent
+      ? { state: { query: searchIntent, autoFocus: false } }
+      : undefined;
+    setTimeout(() => navigate(destination, options), 400);
+  };
 
   // Form State
   const [formData, setFormData] = useState({ email: "", password: "" });
@@ -230,6 +243,7 @@ export default function Login() {
 
       localStorage.setItem("isLoggedIn", "true");
       localStorage.setItem("authToken", dbResponse.token);
+      touchAuthSession();
       localStorage.setItem(
         "selasarUser",
         JSON.stringify({
@@ -244,7 +258,7 @@ export default function Login() {
       );
 
       setIsExiting(true);
-      setTimeout(() => navigate("/beranda"), 400);
+      navigateAfterAuth();
     } catch (error) {
       console.error("Login Error:", error);
       if (error.code === "auth/email-not-verified") {
@@ -335,6 +349,7 @@ export default function Login() {
 
       localStorage.setItem("isLoggedIn", "true");
       localStorage.setItem("authToken", dbUser.token);
+      touchAuthSession();
       localStorage.setItem(
         "selasarUser",
         JSON.stringify({
@@ -349,7 +364,7 @@ export default function Login() {
       );
 
       setIsExiting(true);
-      setTimeout(() => navigate("/beranda"), 400);
+      navigateAfterAuth();
     } catch (error) {
       console.error("Social Auth Error:", error);
       if (error.code === "auth/popup-closed-by-user") return;
@@ -849,6 +864,7 @@ export default function Login() {
                 Belum punya akun di Selasar?{" "}
                 <Link
                   to="/register"
+                  state={searchIntent ? { searchIntent } : undefined}
                   className="font-extrabold text-[#594A42] dark:text-[#F5F2EB] hover:text-[#8B6B4F] dark:hover:text-[#C4A876] underline underline-offset-2 ml-1"
                 >
                   Daftar sekarang

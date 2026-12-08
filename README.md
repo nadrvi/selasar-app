@@ -122,7 +122,7 @@ selasar-app/
 
 | Route | Access | Component | Key Features |
 |---|---|---|---|
-| `/` | Public | `Landing.jsx` | Hero banner, features, testimonials, how-it-works |
+| `/` | Public | `Landing.jsx` | Hero banner, features, community contribution, how-it-works |
 | `/login` | Public | `Login.jsx` | Email/Password login, Google/FB/GitHub OAuth, Password Reset |
 | `/register` | Public | `Register.jsx` | Account creation, form validation, OAuth signup |
 | `/beranda` | Protected | `Beranda.jsx` | Main dashboard, banner carousel, quick search, featured venues |

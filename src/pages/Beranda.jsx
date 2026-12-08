@@ -752,21 +752,6 @@ export default function Beranda() {
                       <div className="absolute top-4 left-4 bg-white/90 dark:bg-[#2A2521]/90 backdrop-blur-sm px-3 py-1 rounded-full text-[10px] font-bold text-[#594A42] dark:text-[#F5F2EB] shadow-sm uppercase tracking-wider">
                         {place.city}
                       </div>
-                      <button
-                        onClick={(e) => handleToggleFavorite(place, e)}
-                        aria-label="Simpan favorit"
-                        className={`absolute top-4 right-4 p-2.5 rounded-full backdrop-blur-md transition-all duration-300 shadow-md ${
-                          favorites.has(place.id)
-                            ? "bg-[#594A42] text-white scale-105"
-                            : "bg-white/85 dark:bg-[#2A2521]/85 text-[#594A42] dark:text-[#F5F2EB] hover:scale-110"
-                        }`}
-                      >
-                        {favorites.has(place.id) ? (
-                          <FaBookmark size={14} />
-                        ) : (
-                          <FaRegBookmark size={14} />
-                        )}
-                      </button>
                     </div>
                     <div className="p-6 flex flex-col flex-1">
                       <div className="flex justify-between items-start mb-3">
@@ -778,6 +763,30 @@ export default function Beranda() {
                             {place.overthinkingStatus}
                           </p>
                         </div>
+                        <button
+                          onClick={(e) => handleToggleFavorite(place, e)}
+                          aria-label={
+                            favorites.has(place.id)
+                              ? "Hapus dari favorit"
+                              : "Simpan ke favorit"
+                          }
+                          title={
+                            favorites.has(place.id)
+                              ? "Hapus dari favorit"
+                              : "Simpan ke favorit"
+                          }
+                          className={`w-11 h-11 shrink-0 ml-3 rounded-xl flex items-center justify-center transition-all duration-300 active:scale-95 focus-visible:ring-2 focus-visible:ring-[#8B6B4F] ${
+                            favorites.has(place.id)
+                              ? "bg-[#594A42] text-white shadow-md"
+                              : "bg-[#F3EFEA] dark:bg-[#332C27] text-[#594A42] dark:text-[#C4A876] hover:bg-[#EBE7DF] dark:hover:bg-[#40362F]"
+                          }`}
+                        >
+                          {favorites.has(place.id) ? (
+                            <FaBookmark size={17} />
+                          ) : (
+                            <FaRegBookmark size={17} />
+                          )}
+                        </button>
                       </div>
 
                       <div className="grid grid-cols-2 gap-y-3 gap-x-2 text-sm text-gray-600 dark:text-gray-300 mt-auto bg-gray-50 dark:bg-[#1F1B18] p-4 rounded-2xl group-hover:bg-[#F5F2EB] dark:group-hover:bg-[#332C27] transition-colors">

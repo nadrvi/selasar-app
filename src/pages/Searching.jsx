@@ -605,10 +605,20 @@ export default function Searching() {
                         e.stopPropagation();
                         toggleSave(place.id);
                       }}
-                      className={`transition-all duration-300 active:scale-90 ${
+                      aria-label={
                         savedPlaces.includes(place.id)
-                          ? "text-yellow-500 scale-110"
-                          : "text-[#cbbdb0] dark:text-[#5a4a42] hover:text-[#4A3B38] dark:hover:text-[#F5F2EB]"
+                          ? "Hapus dari favorit"
+                          : "Simpan ke favorit"
+                      }
+                      title={
+                        savedPlaces.includes(place.id)
+                          ? "Hapus dari favorit"
+                          : "Simpan ke favorit"
+                      }
+                      className={`w-11 h-11 shrink-0 ml-2 rounded-xl flex items-center justify-center transition-all duration-300 active:scale-95 focus-visible:ring-2 focus-visible:ring-[#8B6B4F] ${
+                        savedPlaces.includes(place.id)
+                          ? "bg-[#594A42] text-white shadow-sm"
+                          : "bg-[#F3EFEA] dark:bg-[#332C27] text-[#594A42] dark:text-[#C4A876] hover:bg-[#EBE7DF] dark:hover:bg-[#40362F]"
                       }`}
                     >
                       {savedPlaces.includes(place.id) ? (

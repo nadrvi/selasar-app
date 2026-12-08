@@ -11,6 +11,7 @@ import {
 } from "firebase/auth";
 import { auth } from "../data/firebase";
 import { logoutAuthSession } from "../services/api";
+import { clearAuthSession } from "../utils/authSession";
 import {
   FaArrowLeft,
   FaUser,
@@ -429,9 +430,7 @@ export default function Settings() {
       console.error("Firebase logout failed:", error);
       errors.push("Gagal mengakhiri sesi Firebase.");
     } finally {
-      localStorage.removeItem("isLoggedIn");
-      localStorage.removeItem("selasarUser");
-      localStorage.removeItem("authToken");
+      clearAuthSession();
       setLoggingOut(false);
       setActiveModal(null);
       if (errors.length > 0) {

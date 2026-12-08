@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from "react";
-import { useNavigate, Link } from "react-router-dom";
+import { useNavigate, Link, useLocation } from "react-router-dom";
 import {
   createUserWithEmailAndPassword,
   updateProfile,
@@ -21,6 +21,7 @@ import {
   apiFirebaseSession,
   apiFirebaseSocialRegister,
 } from "../services/api";
+import { touchAuthSession } from "../utils/authSession";
 
 import logoSelasar from "../assets/Logo.png";
 import Daun from "../assets/Daun.png";
@@ -50,6 +51,11 @@ const maxBirthday = `${today.getFullYear()}-${String(today.getMonth() + 1).padSt
 
 export default function Register() {
   const navigate = useNavigate();
+  const location = useLocation();
+  const searchIntent =
+    typeof location.state?.searchIntent === "string"
+      ? location.state.searchIntent.slice(0, 120).trim()
+      : "";
   const { darkMode, toggleDarkMode } = useTheme();
   const dateInputRef = useRef(null);
   const modalScrollRef = useRef(null);
@@ -81,6 +87,14 @@ export default function Register() {
   // Animation States
   const [isLoaded, setIsLoaded] = useState(false);
   const [isExiting, setIsExiting] = useState(false);
+
+  const navigateAfterAuth = () => {
+    const destination = searchIntent ? "/searching" : "/beranda";
+    const options = searchIntent
+      ? { state: { query: searchIntent, autoFocus: false } }
+      : undefined;
+    setTimeout(() => navigate(destination, options), 400);
+  };
 
   useEffect(() => {
     const timer = setTimeout(() => setIsLoaded(true), 40);
@@ -278,6 +292,7 @@ export default function Register() {
 
         localStorage.setItem("isLoggedIn", "true");
         localStorage.setItem("authToken", session.token);
+        touchAuthSession();
         localStorage.setItem(
           "selasarUser",
           JSON.stringify({
@@ -292,7 +307,7 @@ export default function Register() {
         );
 
         setIsExiting(true);
-        setTimeout(() => navigate("/beranda"), 400);
+        navigateAfterAuth();
         return;
       }
 
@@ -302,6 +317,7 @@ export default function Register() {
       setTimeout(() => navigate("/login", {
         state: {
           verificationMessage: "Akun berhasil disiapkan. Verifikasi email dari tautan yang kami kirim sebelum masuk.",
+          ...(searchIntent ? { searchIntent } : {}),
         },
       }), 400);
     } catch (error) {
@@ -366,6 +382,7 @@ export default function Register() {
 
       localStorage.setItem("isLoggedIn", "true");
       localStorage.setItem("authToken", dbUser.token);
+      touchAuthSession();
       localStorage.setItem(
         "selasarUser",
         JSON.stringify({
@@ -378,7 +395,7 @@ export default function Register() {
       );
 
       setIsExiting(true);
-      setTimeout(() => navigate("/beranda"), 400);
+      navigateAfterAuth();
     } catch (error) {
       console.error("Social Auth Error:", error);
       if (error.code === "auth/popup-closed-by-user") return;
@@ -957,6 +974,7 @@ export default function Register() {
               Sudah punya akun?{" "}
               <Link
                 to="/login"
+                state={searchIntent ? { searchIntent } : undefined}
                 className="font-extrabold text-[#594A42] dark:text-[#F5F2EB] hover:text-[#8B6B4F] dark:hover:text-[#C4A876] underline underline-offset-2 ml-0.5"
               >
                 Masuk
