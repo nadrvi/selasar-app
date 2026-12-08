@@ -17,7 +17,8 @@
 }
 
 @keyframes floatGlow {
-  0%, 100% {
+  0%,
+  100% {
     transform: translate3d(0, 0, 0) scale(1) rotate(0deg);
   }
   50% {
@@ -26,7 +27,8 @@
 }
 
 @keyframes floatLeaf {
-  0%, 100% {
+  0%,
+  100% {
     transform: translate3d(0, 0, 0) rotate(0deg);
   }
   50% {
@@ -48,14 +50,14 @@
   --animate-leaf-float: floatLeaf 8s ease-in-out infinite alternate;
 
   /* Palette Brand Selasar (Dapat dipanggil via kelas Tailwind) */
-  --color-selasar-bg: #EBE7DF;
-  --color-selasar-bg-dark: #1F1B18;
-  --color-selasar-card-dark: #2A2521;
-  --color-selasar-border-dark: #3D342D;
-  --color-selasar-primary: #594A42;
-  --color-selasar-secondary: #8B6B4F;
-  --color-selasar-accent: #D9B382;
-  --color-selasar-accent-light: #C4A876;
+  --color-selasar-bg: #ebe7df;
+  --color-selasar-bg-dark: #1f1b18;
+  --color-selasar-card-dark: #2a2521;
+  --color-selasar-border-dark: #3d342d;
+  --color-selasar-primary: #594a42;
+  --color-selasar-secondary: #8b6b4f;
+  --color-selasar-accent: #d9b382;
+  --color-selasar-accent-light: #c4a876;
 }
 
 /* ==========================================
@@ -84,7 +86,7 @@
 
   /* Custom Highlight Warna Tema Saat Teks Di-select */
   ::selection {
-    background-color: #8B6B4F;
+    background-color: #8b6b4f;
     color: #ffffff;
   }
 }
@@ -164,5 +166,47 @@
   ::view-transition-old(*),
   ::view-transition-new(*) {
     animation: none !important;
+  }
+}
+
+/* Hero preview: hanya daftar kartu yang bergeser, header dan pencarian tetap statis */
+.hero-place-viewport {
+  position: relative;
+  overflow: hidden;
+  mask-image: linear-gradient(
+    to bottom,
+    transparent 0,
+    black 8%,
+    black 92%,
+    transparent 100%
+  );
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    transparent 0,
+    black 8%,
+    black 92%,
+    transparent 100%
+  );
+}
+
+.hero-place-track {
+  will-change: transform;
+  transition: transform 900ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.hero-place-card {
+  min-height: 120px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-place-viewport {
+    overflow-y: auto;
+    mask-image: none;
+    -webkit-mask-image: none;
+  }
+
+  .hero-place-track {
+    transition: none;
+    will-change: auto;
   }
 }

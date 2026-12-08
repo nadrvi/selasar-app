@@ -4,7 +4,7 @@ import { useTheme } from "../context/ThemeContext";
 import textLogo from "../assets/text-logo.png";
 import Daun from "../assets/Daun.png";
 import DaunBawah from "../assets/Daun_half.png";
-import { fetchCities, fetchPlaces } from "../services/api";
+import { fetchPlaces } from "../services/api";
 import {
   FaPlug,
   FaWifi,
@@ -116,7 +116,7 @@ function RevealOnScroll({ children, delay = 0, className = "" }) {
           observer.unobserve(el);
         }
       },
-      { threshold: 0.15 }
+      { threshold: 0.15 },
     );
     observer.observe(el);
     return () => observer.disconnect();
@@ -146,29 +146,26 @@ export default function Landing() {
   const [openFaq, setOpenFaq] = useState(null);
   const [searchQuery, setSearchQuery] = useState("");
   const [places, setPlaces] = useState([]);
-  const [cities, setCities] = useState([]);
-  const [selectedCity, setSelectedCity] = useState("");
-  const [citiesLoadError, setCitiesLoadError] = useState(false);
   const [placesLoading, setPlacesLoading] = useState(true);
   const [placesLoadError, setPlacesLoadError] = useState(false);
   const [placesRetry, setPlacesRetry] = useState(0);
+  const [heroPlaceIndex, setHeroPlaceIndex] = useState(0);
+  const heroPlaceDirectionRef = useRef(1);
+  const heroViewportRef = useRef(null);
+  const heroTrackRef = useRef(null);
+  const [heroTrackOffset, setHeroTrackOffset] = useState(0);
+  const [heroPaused, setHeroPaused] = useState(false);
   const categories = [
     "Semua",
     ...new Set(places.map((place) => place.category).filter(Boolean)),
   ];
-  const cityNames = [
-    ...new Set([
-      ...cities.map((city) => city.name),
-      ...places.map((place) => place.city),
-    ].filter(Boolean)),
-  ].sort((a, b) => a.localeCompare(b, "id"));
-  const featuredPlace = places[0] || null;
   const previewPlaces = places
     .filter(
       (place) =>
         activeCategory === "Semua" || place.category === activeCategory,
     )
     .slice(0, 3);
+  const heroPlaces = places.slice(0, 10);
 
   const { darkMode: isDarkMode, toggleDarkMode } = useTheme();
 
@@ -179,7 +176,7 @@ export default function Landing() {
 
   useEffect(() => {
     let isMounted = true;
-    fetchPlaces({ sort: "popular", city: selectedCity || undefined })
+    fetchPlaces({ sort: "popular" })
       .then((data) => {
         if (isMounted) setPlaces(data);
       })
@@ -194,23 +191,7 @@ export default function Landing() {
     return () => {
       isMounted = false;
     };
-  }, [placesRetry, selectedCity]);
-
-  useEffect(() => {
-    let isMounted = true;
-    fetchCities()
-      .then((data) => {
-        if (isMounted) setCities(data);
-      })
-      .catch((err) => {
-        if (!isMounted) return;
-        console.error("[Landing] Gagal memuat daftar kota:", err);
-        setCitiesLoadError(true);
-      });
-    return () => {
-      isMounted = false;
-    };
-  }, []);
+  }, [placesRetry]);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 30);
@@ -230,6 +211,58 @@ export default function Landing() {
       state: searchIntent ? { searchIntent } : undefined,
     });
   };
+
+  useEffect(() => {
+    const prefersReducedMotion =
+      typeof window.matchMedia === "function" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (heroPlaces.length < 2 || heroPaused || prefersReducedMotion) {
+      return undefined;
+    }
+
+    const interval = window.setInterval(() => {
+      setHeroPlaceIndex((currentIndex) => {
+        let nextIndex = currentIndex + heroPlaceDirectionRef.current;
+
+        if (nextIndex >= heroPlaces.length) {
+          nextIndex = heroPlaces.length - 2;
+          heroPlaceDirectionRef.current = -1;
+        } else if (nextIndex < 0) {
+          nextIndex = 1;
+          heroPlaceDirectionRef.current = 1;
+        }
+
+        return Math.max(0, Math.min(heroPlaces.length - 1, nextIndex));
+      });
+    }, 3200);
+
+    return () => window.clearInterval(interval);
+  }, [heroPlaces.length, heroPaused]);
+
+  useEffect(() => {
+    const updateOffset = () => {
+      const viewport = heroViewportRef.current;
+      const track = heroTrackRef.current;
+      if (!viewport || !track) return;
+
+      const cards = track.querySelectorAll("[data-hero-place-card]");
+      const activeCard = cards[heroPlaceIndex];
+      if (!activeCard) {
+        setHeroTrackOffset(0);
+        return;
+      }
+
+      const cardTop = activeCard.offsetTop;
+      const cardHeight = activeCard.offsetHeight;
+      const centeredOffset = cardTop - (viewport.clientHeight - cardHeight) / 2;
+      const maxOffset = Math.max(0, track.scrollHeight - viewport.clientHeight);
+      setHeroTrackOffset(Math.max(0, Math.min(maxOffset, centeredOffset)));
+    };
+
+    updateOffset();
+    window.addEventListener("resize", updateOffset);
+    return () => window.removeEventListener("resize", updateOffset);
+  }, [heroPlaceIndex, heroPlaces.length]);
 
   return (
     <div
@@ -306,7 +339,7 @@ export default function Landing() {
                         item
                           .toLowerCase()
                           .replace(/\s+/g, "-")
-                          .replace("spot-populer", "spot")
+                          .replace("spot-populer", "spot"),
                       )
                     }
                     className="relative group hover:text-[#8B6B4F] dark:hover:text-[#C4A876] transition-colors duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8B6B4F] focus-visible:ring-offset-4 rounded-sm"
@@ -314,7 +347,7 @@ export default function Landing() {
                     {item}
                     <span className="absolute -bottom-1 left-1/2 w-0 h-0.5 bg-[#8B6B4F] dark:bg-[#C4A876] group-hover:w-full group-hover:left-0 transition-all duration-300 ease-out rounded-full" />
                   </button>
-                )
+                ),
               )}
             </div>
 
@@ -405,14 +438,14 @@ export default function Landing() {
                         item
                           .toLowerCase()
                           .replace(/\s+/g, "-")
-                          .replace("spot-populer", "spot")
+                          .replace("spot-populer", "spot"),
                       )
                     }
                     className="text-left font-bold text-[#594A42] dark:text-[#F5F2EB] p-3 hover:bg-black/5 dark:hover:bg-white/5 rounded-xl transition-colors"
                   >
                     {item}
                   </button>
-                )
+                ),
               )}
               <div className="h-px bg-gray-200 dark:bg-[#3D342D] my-1" />
               <Link
@@ -474,7 +507,9 @@ export default function Landing() {
 
             {/* Quick Mood Pills */}
             <div className="flex flex-wrap items-center gap-2 mb-6 md:mb-10 text-xs font-semibold text-[#8B6B4F] dark:text-[#C4A876] select-none">
-              <span className="text-[#594A42]/80 dark:text-gray-300 font-medium">Populer:</span>
+              <span className="text-[#594A42]/80 dark:text-gray-300 font-medium">
+                Populer:
+              </span>
               {["Stopkontak 100%", "WiFi Fast", "Hening"].map((pill) => (
                 <button
                   key={pill}
@@ -485,26 +520,30 @@ export default function Landing() {
                 </button>
               ))}
             </div>
-
           </RevealOnScroll>
 
           {/* PRODUCT PREVIEW */}
-          <RevealOnScroll delay={150} className="relative mt-4 md:mt-0">
-            <div className="relative flex min-h-[23rem] items-center overflow-hidden rounded-[2rem] border-4 border-white/70 bg-gradient-to-br from-[#D9B382] via-[#C4A876] to-[#8B6B4F] p-4 shadow-xl dark:border-[#3D342D]/80 sm:min-h-[26rem] sm:rounded-[2.5rem] sm:p-8 lg:aspect-[4/3] lg:min-h-[24rem]">
+          <RevealOnScroll delay={150} className="relative mt-4 md:mt-12 lg:mt-16">
+            <div className="relative rounded-[2rem] border-4 border-white/70 bg-gradient-to-br from-[#D9B382] via-[#C4A876] to-[#8B6B4F] p-3 shadow-xl dark:border-[#3D342D]/80 sm:rounded-[2.5rem] sm:p-5">
               <div
                 aria-hidden="true"
-                className="absolute -right-16 -top-20 h-72 w-72 rounded-full bg-white/25 blur-3xl"
-              />
-              <div
-                aria-hidden="true"
-                className="absolute -bottom-24 -left-16 h-64 w-64 rounded-full bg-[#594A42]/20 blur-3xl"
-              />
+                className="pointer-events-none absolute inset-0 overflow-hidden rounded-[inherit]"
+              >
+                <div
+                  aria-hidden="true"
+                  className="absolute -right-16 -top-20 h-72 w-72 rounded-full bg-white/25 blur-3xl"
+                />
+                <div
+                  aria-hidden="true"
+                  className="absolute -bottom-24 -left-16 h-64 w-64 rounded-full bg-[#594A42]/20 blur-3xl"
+                />
+              </div>
               <div
                 role="group"
                 aria-label="Pratinjau tampilan Selasar"
-                className="relative z-10 w-full rounded-3xl border border-white/70 bg-[#FBFAF7] p-4 shadow-2xl dark:border-[#3D342D] dark:bg-[#2A2521] sm:p-6"
+                className="relative z-10 w-full rounded-3xl border border-white/70 bg-[#FBFAF7] p-4 shadow-2xl dark:border-[#3D342D] dark:bg-[#2A2521] sm:p-5"
               >
-                <div className="mb-4 flex items-center justify-between">
+                <div className="mb-3 flex items-center justify-between">
                   <div>
                     <p className="text-sm font-extrabold tracking-wide text-[#594A42] dark:text-[#F5F2EB]">
                       Selasar
@@ -522,42 +561,91 @@ export default function Landing() {
 
                 <div
                   aria-hidden="true"
-                  className="mb-4 flex items-center gap-3 rounded-full border border-[#D5D0C5] bg-white px-4 py-3 text-sm text-gray-600 shadow-sm dark:border-[#3D342D] dark:bg-[#1F1B18] dark:text-gray-300"
+                  className="mb-3 flex items-center gap-3 rounded-full border border-[#D5D0C5] bg-white px-4 py-2.5 text-sm text-gray-600 shadow-sm dark:border-[#3D342D] dark:bg-[#1F1B18] dark:text-gray-300"
                 >
                   <FaSearch size={14} />
                   <span>Cari tempat nugas...</span>
                 </div>
 
-                {featuredPlace ? (
-                  <div className="rounded-2xl border border-[#E5E0D6] bg-white p-4 dark:border-[#3D342D] dark:bg-[#1F1B18]">
-                    <p className="mb-2 text-[10px] font-extrabold uppercase tracking-wider text-[#8B6B4F] dark:text-[#C4A876]">
+                {heroPlaces.length > 0 ? (
+                  <div
+                    className="mb-2 flex items-center justify-between px-1"
+                    aria-hidden="true"
+                  >
+                    <p className="text-[10px] font-extrabold uppercase tracking-wider text-[#8B6B4F] dark:text-[#C4A876]">
                       Tempat populer
                     </p>
-                    <div className="flex items-start justify-between gap-3">
-                      <div className="min-w-0">
-                        <h2 className="truncate text-base font-extrabold text-[#594A42] dark:text-[#F5F2EB] sm:text-lg">
-                          {featuredPlace.name}
-                        </h2>
-                        <p className="mt-1 text-xs font-medium text-gray-600 dark:text-gray-300">
-                          {featuredPlace.city || "Lokasi belum tersedia"}
-                        </p>
-                      </div>
-                      {Number(featuredPlace.avg_rating) > 0 && (
-                        <span
-                          className="shrink-0 text-xs font-bold text-amber-600 dark:text-amber-400"
-                          aria-label={`Rating ${Number(featuredPlace.avg_rating).toFixed(1)} dari 5`}
+                    <span className="text-[10px] font-semibold text-gray-500 dark:text-gray-400">
+                      {heroPlaces.length} rekomendasi
+                    </span>
+                  </div>
+                ) : null}
+
+                {heroPlaces.length > 0 ? (
+                  <div
+                    ref={heroViewportRef}
+                    className="hero-place-viewport h-[17rem] rounded-2xl px-1 sm:h-[18rem]"
+                    onMouseEnter={() => setHeroPaused(true)}
+                    onMouseLeave={() => setHeroPaused(false)}
+                    onFocus={() => setHeroPaused(true)}
+                    onBlur={(event) => {
+                      if (!event.currentTarget.contains(event.relatedTarget)) {
+                        setHeroPaused(false);
+                      }
+                    }}
+                    aria-label="Rekomendasi kafe"
+                  >
+                    <div
+                      ref={heroTrackRef}
+                      className="hero-place-track flex flex-col gap-3"
+                      style={{ transform: `translateY(-${heroTrackOffset}px)` }}
+                      aria-live="off"
+                    >
+                      {heroPlaces.map((place, index) => (
+                        <Link
+                          key={place.id}
+                          to="/register"
+                          state={{ searchIntent: place.name }}
+                          aria-label={`Masuk atau daftar untuk mencari ${place.name}`}
+                          data-hero-place-card
+                          onFocus={() => setHeroPlaceIndex(index)}
+                          className="hero-place-card group grid shrink-0 grid-cols-[5.5rem_minmax(0,1fr)] items-center gap-3 rounded-2xl border border-[#E5E0D6] bg-white p-2.5 text-left shadow-sm transition-shadow hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8B6B4F] dark:border-[#3D342D] dark:bg-[#1F1B18] sm:grid-cols-[6rem_minmax(0,1fr)]"
                         >
-                          ★ {Number(featuredPlace.avg_rating).toFixed(1)}
-                        </span>
-                      )}
-                    </div>
-                    <div className="mt-4 grid grid-cols-2 gap-2 text-xs font-semibold text-gray-700 dark:text-gray-200">
-                      <span className="rounded-xl bg-[#EBE7DF]/70 px-3 py-2 dark:bg-[#2A2521]">
-                        Colokan · {featuredPlace.colokanProbability || "Belum ada data"}
-                      </span>
-                      <span className="rounded-xl bg-[#EBE7DF]/70 px-3 py-2 dark:bg-[#2A2521]">
-                        Wi-Fi · {featuredPlace.wifiStatus || "Belum ada data"}
-                      </span>
+                          <img
+                            src={place.image || FALLBACK_PLACE_IMG}
+                            alt=""
+                            loading={index < 3 ? "eager" : "lazy"}
+                            onError={(event) => {
+                              event.currentTarget.onerror = null;
+                              event.currentTarget.src = FALLBACK_PLACE_IMG;
+                            }}
+                            className="h-20 w-[5.5rem] rounded-xl bg-[#EBE7DF] object-cover sm:w-24"
+                          />
+                          <span className="min-w-0">
+                            <span className="flex items-start justify-between gap-2">
+                              <span className="line-clamp-2 text-sm font-extrabold leading-snug text-[#594A42] group-hover:text-[#8B6B4F] dark:text-[#F5F2EB] dark:group-hover:text-[#C4A876]">
+                                {place.name}
+                              </span>
+                              {Number(place.avg_rating) > 0 && (
+                                <span className="shrink-0 text-[11px] font-bold text-amber-600 dark:text-amber-400">
+                                  ★ {Number(place.avg_rating).toFixed(1)}
+                                </span>
+                              )}
+                            </span>
+                            <span className="mt-1 block truncate text-xs font-medium text-gray-600 dark:text-gray-300">
+                              {place.city || "Lokasi belum tersedia"}
+                            </span>
+                            <span className="mt-2 grid grid-cols-2 gap-1.5 text-[10px] font-semibold text-gray-700 dark:text-gray-200">
+                              <span className="truncate rounded-lg bg-[#EBE7DF]/70 px-2 py-1.5 dark:bg-[#2A2521]">
+                                Colokan · {place.colokanProbability || "Belum ada data"}
+                              </span>
+                              <span className="truncate rounded-lg bg-[#EBE7DF]/70 px-2 py-1.5 dark:bg-[#2A2521]">
+                                Wi-Fi · {place.wifiStatus || "Belum ada data"}
+                              </span>
+                            </span>
+                          </span>
+                        </Link>
+                      ))}
                     </div>
                   </div>
                 ) : (
@@ -566,7 +654,7 @@ export default function Landing() {
                     className="rounded-2xl border border-dashed border-[#B8AA98] p-5 text-center text-sm font-medium text-[#594A42] dark:border-[#6E5B4C] dark:text-gray-300"
                   >
                     {placesLoading
-                      ? "Memuat contoh rekomendasi..."
+                      ? "Memuat rekomendasi tempat..."
                       : "Rekomendasi tempat akan tampil di sini."}
                   </div>
                 )}
@@ -576,7 +664,10 @@ export default function Landing() {
         </section>
 
         {/* FITUR UNGGULAN */}
-        <section id="fitur" className="scroll-mt-28 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
+        <section
+          id="fitur"
+          className="scroll-mt-28 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-20"
+        >
           <RevealOnScroll className="text-center max-w-xl mx-auto mb-16">
             <h2 className="text-3xl sm:text-4xl font-extrabold text-[#594A42] dark:text-[#F5F2EB] mb-4">
               Pilih Tempat dengan Lebih Yakin
@@ -605,7 +696,10 @@ export default function Landing() {
         </section>
 
         {/* CARA KERJA */}
-        <section id="cara-kerja" className="scroll-mt-28 py-24 my-10 relative overflow-hidden">
+        <section
+          id="cara-kerja"
+          className="scroll-mt-28 py-24 my-10 relative overflow-hidden"
+        >
           <div className="absolute inset-0 bg-gradient-to-b from-transparent via-[#D9B382]/10 to-transparent dark:via-[#D9B382]/5 select-none pointer-events-none" />
           <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
             <RevealOnScroll className="text-center max-w-xl mx-auto mb-16">
@@ -641,49 +735,29 @@ export default function Landing() {
         </section>
 
         {/* SPOT POPULER */}
-        <section id="spot" className="scroll-mt-28 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
-          <RevealOnScroll className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
-            <div>
-              <h2 className="text-3xl sm:text-4xl font-extrabold text-[#594A42] dark:text-[#F5F2EB] mb-2">
-                {selectedCity ? `Tempat Populer di ${selectedCity}` : "Tempat Populer untuk Nugas"}
+        <section
+          id="spot"
+          className="scroll-mt-28 mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-20 lg:px-8"
+        >
+          <RevealOnScroll className="mb-8 flex flex-col items-start justify-between gap-4 sm:mb-10 sm:gap-6 lg:flex-row lg:items-end">
+            <div className="min-w-0">
+              <h2 className="mb-2 text-2xl font-extrabold leading-tight text-[#594A42] dark:text-[#F5F2EB] sm:text-4xl">
+                Tempat Populer untuk Nugas
               </h2>
-              <div className="w-16 h-1.5 bg-[#8B6B4F] dark:bg-[#C4A876] rounded-full" />
+              <div className="h-1.5 w-16 rounded-full bg-[#8B6B4F] dark:bg-[#C4A876]" />
             </div>
 
-            <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-end">
-              {cityNames.length > 0 && (
-                <label className="flex shrink-0 flex-col gap-1 text-xs font-bold text-[#594A42] dark:text-[#F5F2EB]">
-                  Kota
-                  <select
-                    value={selectedCity}
-                    onChange={(event) => {
-                      setPlacesLoading(true);
-                      setPlacesLoadError(false);
-                      setActiveCategory("Semua");
-                      setSelectedCity(event.target.value);
-                    }}
-                    className="min-h-10 rounded-full border border-[#D5D0C5] bg-white/80 px-4 text-sm font-semibold text-[#594A42] dark:border-[#3D342D] dark:bg-[#2A2521] dark:text-[#F5F2EB] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8B6B4F] focus-visible:ring-offset-2"
-                  >
-                    <option value="">Semua kota</option>
-                    {cityNames.map((city) => (
-                      <option key={city} value={city}>
-                        {city}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-              )}
-
-              <div className="flex items-center gap-2 overflow-x-auto pb-2 scrollbar-none select-none">
+            <div className="w-full min-w-0 lg:w-auto">
+              <div className="flex flex-wrap items-center gap-2 pb-1 select-none lg:flex-nowrap lg:justify-end">
                 {categories.map((cat) => (
                   <button
                     key={cat}
                     onClick={() => setActiveCategory(cat)}
                     aria-pressed={activeCategory === cat}
-                    className={`px-4 py-2 rounded-full text-xs font-bold transition-all shrink-0 ${
+                    className={`shrink-0 rounded-full px-3 py-2 text-xs font-bold transition-all sm:px-4 ${
                       activeCategory === cat
                         ? "bg-[#594A42] text-white shadow-md"
-                        : "bg-white/60 dark:bg-[#2A2521]/60 text-[#594A42] dark:text-[#F5F2EB] hover:bg-white dark:hover:bg-[#2A2521]"
+                        : "bg-white/60 text-[#594A42] hover:bg-white dark:bg-[#2A2521]/60 dark:text-[#F5F2EB] dark:hover:bg-[#2A2521]"
                     }`}
                   >
                     {cat}
@@ -691,11 +765,6 @@ export default function Landing() {
                 ))}
               </div>
             </div>
-            {citiesLoadError && (
-              <p role="status" className="text-xs text-[#594A42]/80 dark:text-gray-300">
-                Pilihan kota lengkap belum tersedia.
-              </p>
-            )}
           </RevealOnScroll>
 
           {placesLoading ? (
@@ -703,7 +772,9 @@ export default function Landing() {
               role="status"
               className="rounded-3xl border border-[#D5D0C5] dark:border-[#3D342D] bg-white/70 dark:bg-[#2A2521]/70 p-10 text-center"
             >
-              <p className="text-sm text-[#594A42] dark:text-[#F5F2EB]">Memuat rekomendasi tempat...</p>
+              <p className="text-sm text-[#594A42] dark:text-[#F5F2EB]">
+                Memuat rekomendasi tempat...
+              </p>
             </div>
           ) : placesLoadError ? (
             <div
@@ -711,7 +782,8 @@ export default function Landing() {
               className="rounded-3xl border border-[#D5D0C5] dark:border-[#3D342D] bg-white/70 dark:bg-[#2A2521]/70 p-10 text-center"
             >
               <p className="text-sm text-[#594A42] dark:text-[#F5F2EB]">
-                Rekomendasi tempat belum dapat dimuat. Periksa koneksi dan coba lagi.
+                Rekomendasi tempat belum dapat dimuat. Periksa koneksi dan coba
+                lagi.
               </p>
               <button
                 type="button"
@@ -735,114 +807,123 @@ export default function Landing() {
               </p>
             </div>
           ) : (
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            {previewPlaces.map((place, i) => {
-              const updatedAt = formatPlaceUpdatedAt(place.updated_at);
-              return (
-              <RevealOnScroll key={place.id} delay={i * 100}>
-                <Link
-                  to="/register"
-                  state={{ searchIntent: place.name }}
-                  aria-label={`Masuk atau daftar untuk mencari ${place.name}`}
-                  className="bg-white/80 dark:bg-[#2A2521]/80 backdrop-blur-sm rounded-3xl shadow-sm hover:shadow-2xl transition-all duration-500 hover:-translate-y-2 overflow-hidden border border-white dark:border-[#3D342D] group flex flex-col h-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8B6B4F] focus-visible:ring-offset-2"
-                >
-                  <div className="h-56 overflow-hidden relative bg-[#EBE7DF] dark:bg-[#3D342D]">
-                    <img
-                      src={place.image || FALLBACK_PLACE_IMG}
-                      alt={place.name}
-                      loading="lazy"
-                      onError={(e) => {
-                        e.currentTarget.onerror = null;
-                        e.currentTarget.src = FALLBACK_PLACE_IMG;
-                      }}
-                      className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-60" />
+            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3 lg:gap-8">
+              {previewPlaces.map((place, i) => {
+                const updatedAt = formatPlaceUpdatedAt(place.updated_at);
+                return (
+                  <RevealOnScroll key={place.id} delay={i * 100}>
+                    <Link
+                      to="/register"
+                      state={{ searchIntent: place.name }}
+                      aria-label={`Masuk atau daftar untuk mencari ${place.name}`}
+                      className="bg-white/80 dark:bg-[#2A2521]/80 backdrop-blur-sm rounded-3xl shadow-sm hover:shadow-2xl transition-all duration-500 hover:-translate-y-2 overflow-hidden border border-white dark:border-[#3D342D] group flex flex-col h-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8B6B4F] focus-visible:ring-offset-2"
+                    >
+                      <div className="relative h-48 overflow-hidden bg-[#EBE7DF] dark:bg-[#3D342D] sm:h-56">
+                        <img
+                          src={place.image || FALLBACK_PLACE_IMG}
+                          alt={place.name}
+                          loading="lazy"
+                          onError={(e) => {
+                            e.currentTarget.onerror = null;
+                            e.currentTarget.src = FALLBACK_PLACE_IMG;
+                          }}
+                          className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
+                        />
+                        <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-60" />
 
-                    <div className="absolute top-4 left-4 bg-white/90 dark:bg-[#2A2521]/90 backdrop-blur-md px-3 py-1 rounded-full text-[10px] font-extrabold text-[#594A42] dark:text-[#F5F2EB] shadow-sm uppercase tracking-widest select-none">
-                      {place.city}
-                    </div>
+                        <div className="absolute top-4 left-4 bg-white/90 dark:bg-[#2A2521]/90 backdrop-blur-md px-3 py-1 rounded-full text-[10px] font-extrabold text-[#594A42] dark:text-[#F5F2EB] shadow-sm uppercase tracking-widest select-none">
+                          {place.city}
+                        </div>
 
-                    <div className="absolute bottom-3 left-4 flex items-center gap-2 select-none">
-                      <span className="px-2 py-0.5 rounded bg-[#594A42]/90 text-white text-[10px] font-bold">
-                        {place.is_open_24h
-                          ? "Buka 24 jam"
-                          : place.open_hour && place.close_hour
-                            ? `${place.open_hour} - ${place.close_hour}`
-                            : "Jam belum tersedia"}
-                      </span>
-                    </div>
-                  </div>
-
-                  <div className="p-6 flex flex-col justify-between flex-1">
-                    <div>
-                      <div className="flex items-center justify-between gap-3 mb-2">
-                        <h3 className="font-extrabold text-xl text-[#594A42] dark:text-[#F5F2EB] group-hover:text-[#8B6B4F] transition-colors">
-                          {place.name}
-                        </h3>
-                        <div
-                          className="flex shrink-0 items-center gap-1 text-xs font-extrabold text-amber-500 select-none"
-                          role="img"
-                          aria-label={
-                            Number(place.avg_rating) > 0
-                              ? `Rating ${Number(place.avg_rating).toFixed(1)} dari 5${
-                                  Number(place.total_reviews) > 0
-                                    ? ` dari ${place.total_reviews} ulasan`
-                                    : ""
-                                }`
-                              : "Belum ada ulasan"
-                          }
-                        >
-                          {Number(place.avg_rating) > 0 ? (
-                            <>
-                              <FaStar size={12} aria-hidden="true" />
-                              {Number(place.avg_rating).toFixed(1)}
-                              {Number(place.total_reviews) > 0 && (
-                                <span>({place.total_reviews})</span>
-                              )}
-                            </>
-                          ) : (
-                            "Belum ada ulasan"
-                          )}
+                        <div className="absolute bottom-3 left-4 flex items-center gap-2 select-none">
+                          <span className="px-2 py-0.5 rounded bg-[#594A42]/90 text-white text-[10px] font-bold">
+                            {place.is_open_24h
+                              ? "Buka 24 jam"
+                              : place.open_hour && place.close_hour
+                                ? `${place.open_hour} - ${place.close_hour}`
+                                : "Jam belum tersedia"}
+                          </span>
                         </div>
                       </div>
 
-                      {place.overthinkingStatus && (
-                        <div className="inline-block px-3 py-1 bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-400 rounded-md text-xs font-bold mb-4">
-                          {place.overthinkingStatus}
-                        </div>
-                      )}
-                    </div>
+                      <div className="flex flex-1 flex-col justify-between p-5 sm:p-6">
+                        <div>
+                          <div className="flex items-center justify-between gap-3 mb-2">
+                            <h3 className="line-clamp-2 min-w-0 break-words font-extrabold text-lg text-[#594A42] transition-colors group-hover:text-[#8B6B4F] dark:text-[#F5F2EB] sm:text-xl">
+                              {place.name}
+                            </h3>
+                            <div
+                              className="flex shrink-0 items-center gap-1 text-xs font-extrabold text-amber-500 select-none"
+                              role="img"
+                              aria-label={
+                                Number(place.avg_rating) > 0
+                                  ? `Rating ${Number(place.avg_rating).toFixed(1)} dari 5${
+                                      Number(place.total_reviews) > 0
+                                        ? ` dari ${place.total_reviews} ulasan`
+                                        : ""
+                                    }`
+                                  : "Belum ada ulasan"
+                              }
+                            >
+                              {Number(place.avg_rating) > 0 ? (
+                                <>
+                                  <FaStar size={12} aria-hidden="true" />
+                                  {Number(place.avg_rating).toFixed(1)}
+                                  {Number(place.total_reviews) > 0 && (
+                                    <span>({place.total_reviews})</span>
+                                  )}
+                                </>
+                              ) : (
+                                "Belum ada ulasan"
+                              )}
+                            </div>
+                          </div>
 
-                    <div className="flex items-center justify-between text-xs text-gray-600 dark:text-gray-300 font-semibold border-t border-gray-100 dark:border-[#3D342D] pt-4 mt-2">
-                      <span className="flex items-center gap-1.5">
-                        <FaPlug className="text-[#8B6B4F] dark:text-[#C4A876]" size={13} />
-                        {place.colokanProbability || "Belum ada data"}
-                      </span>
-                      <span className="flex items-center gap-1.5">
-                        <FaWifi className="text-[#8B6B4F] dark:text-[#C4A876]" size={13} />
-                        {place.wifiStatus || "Belum ada data"}
-                      </span>
-                    </div>
-                    <div className="mt-4 flex items-center justify-between border-t border-gray-100 pt-3 text-xs font-bold text-[#8B6B4F] dark:border-[#3D342D] dark:text-[#C4A876]">
-                      {updatedAt ? (
-                        <span>
-                          Profil diperbarui{" "}
-                          <time dateTime={updatedAt.dateTime}>{updatedAt.label}</time>
-                        </span>
-                      ) : (
-                        <span>Detail tempat</span>
-                      )}
-                      <span className="inline-flex items-center gap-1">
-                        Masuk atau daftar <FaArrowRight size={10} aria-hidden="true" />
-                      </span>
-                    </div>
-                  </div>
-                </Link>
-              </RevealOnScroll>
-              );
-            })}
-          </div>
+                          {place.overthinkingStatus && (
+                            <div className="inline-block px-3 py-1 bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-400 rounded-md text-xs font-bold mb-4">
+                              {place.overthinkingStatus}
+                            </div>
+                          )}
+                        </div>
+
+                        <div className="flex items-center justify-between text-xs text-gray-600 dark:text-gray-300 font-semibold border-t border-gray-100 dark:border-[#3D342D] pt-4 mt-2">
+                          <span className="flex items-center gap-1.5">
+                            <FaPlug
+                              className="text-[#8B6B4F] dark:text-[#C4A876]"
+                              size={13}
+                            />
+                            {place.colokanProbability || "Belum ada data"}
+                          </span>
+                          <span className="flex items-center gap-1.5">
+                            <FaWifi
+                              className="text-[#8B6B4F] dark:text-[#C4A876]"
+                              size={13}
+                            />
+                            {place.wifiStatus || "Belum ada data"}
+                          </span>
+                        </div>
+                        <div className="mt-4 flex items-center justify-between border-t border-gray-100 pt-3 text-xs font-bold text-[#8B6B4F] dark:border-[#3D342D] dark:text-[#C4A876]">
+                          {updatedAt ? (
+                            <span>
+                              Profil diperbarui{" "}
+                              <time dateTime={updatedAt.dateTime}>
+                                {updatedAt.label}
+                              </time>
+                            </span>
+                          ) : (
+                            <span>Detail tempat</span>
+                          )}
+                          <span className="inline-flex items-center gap-1">
+                            Masuk atau daftar{" "}
+                            <FaArrowRight size={10} aria-hidden="true" />
+                          </span>
+                        </div>
+                      </div>
+                    </Link>
+                  </RevealOnScroll>
+                );
+              })}
+            </div>
           )}
 
           <div className="text-center mt-12 select-none">
@@ -856,7 +937,10 @@ export default function Landing() {
         </section>
 
         {/* KOMUNITAS */}
-        <section id="komunitas" className="scroll-mt-28 py-24 bg-gradient-to-b from-transparent via-white/40 to-transparent dark:via-black/20">
+        <section
+          id="komunitas"
+          className="scroll-mt-28 py-24 bg-gradient-to-b from-transparent via-white/40 to-transparent dark:via-black/20"
+        >
           <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
             <RevealOnScroll>
               <div className="relative overflow-hidden rounded-[2.5rem] border border-white/60 dark:border-[#3D342D] bg-white/70 dark:bg-[#2A2521]/70 p-8 sm:p-12 shadow-sm">
@@ -869,7 +953,9 @@ export default function Landing() {
                     Pengalamanmu Bisa Membantu Orang Lain
                   </h2>
                   <p className="mb-8 text-sm font-medium leading-relaxed text-gray-600 dark:text-gray-300 sm:text-base">
-                    Setelah mengunjungi sebuah tempat, bagikan ulasan tentang fasilitas dan suasananya agar orang lain punya informasi saat memilih spot.
+                    Setelah mengunjungi sebuah tempat, bagikan ulasan tentang
+                    fasilitas dan suasananya agar orang lain punya informasi
+                    saat memilih spot.
                   </p>
                   <Link
                     to="/register"
@@ -884,7 +970,10 @@ export default function Landing() {
         </section>
 
         {/* FAQ SECTION */}
-        <section id="faq" className="scroll-mt-28 max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
+        <section
+          id="faq"
+          className="scroll-mt-28 max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-20"
+        >
           <RevealOnScroll className="text-center mb-12">
             <h2 className="text-3xl sm:text-4xl font-extrabold text-[#594A42] dark:text-[#F5F2EB] mb-4">
               Sering Ditanyakan (FAQ)
@@ -907,7 +996,9 @@ export default function Landing() {
                     <span id={`faq-question-${idx}`}>{faq.q}</span>
                     <FaChevronDown
                       className={`shrink-0 transition-transform duration-300 ${
-                        openFaq === idx ? "rotate-180 text-[#8B6B4F]" : "text-gray-400"
+                        openFaq === idx
+                          ? "rotate-180 text-[#8B6B4F]"
+                          : "text-gray-400"
                       }`}
                     />
                   </button>
@@ -962,7 +1053,8 @@ export default function Landing() {
                   Siap Nugas Tanpa Drama?
                 </h2>
                 <p className="text-[#D9C7B8] text-base sm:text-lg max-w-lg mx-auto mb-10 font-medium">
-                  Daftar gratis untuk mulai menemukan tempat yang sesuai dengan kebutuhanmu.
+                  Daftar gratis untuk mulai menemukan tempat yang sesuai dengan
+                  kebutuhanmu.
                 </p>
                 <div className="flex flex-col sm:flex-row gap-4 justify-center select-none">
                   <Link
@@ -1011,22 +1103,24 @@ export default function Landing() {
             aria-label="Navigasi footer"
             className="flex flex-wrap items-center justify-center gap-x-5 gap-y-3 text-sm font-bold text-[#8B6B4F] dark:text-[#C4A876]"
           >
-            {["Fitur", "Cara Kerja", "Spot Populer", "Komunitas", "FAQ"].map((item) => (
-              <button
-                key={item}
-                onClick={() =>
-                  scrollTo(
-                    item
-                      .toLowerCase()
-                      .replace(/\s+/g, "-")
-                      .replace("spot-populer", "spot")
-                  )
-                }
-                className="rounded-sm transition-colors hover:text-[#594A42] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8B6B4F] focus-visible:ring-offset-2 dark:hover:text-[#F5F2EB]"
-              >
-                {item}
-              </button>
-            ))}
+            {["Fitur", "Cara Kerja", "Spot Populer", "Komunitas", "FAQ"].map(
+              (item) => (
+                <button
+                  key={item}
+                  onClick={() =>
+                    scrollTo(
+                      item
+                        .toLowerCase()
+                        .replace(/\s+/g, "-")
+                        .replace("spot-populer", "spot"),
+                    )
+                  }
+                  className="rounded-sm transition-colors hover:text-[#594A42] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8B6B4F] focus-visible:ring-offset-2 dark:hover:text-[#F5F2EB]"
+                >
+                  {item}
+                </button>
+              ),
+            )}
             <a
               href="mailto:partner@selasar.app?subject=Kemitraan%20Spot%20Selasar"
               className="rounded-sm transition-colors hover:text-[#594A42] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8B6B4F] focus-visible:ring-offset-2 dark:hover:text-[#F5F2EB]"
