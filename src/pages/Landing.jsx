@@ -523,7 +523,10 @@ export default function Landing() {
           </RevealOnScroll>
 
           {/* PRODUCT PREVIEW */}
-          <RevealOnScroll delay={150} className="relative mt-4 md:mt-12 lg:mt-16">
+          <RevealOnScroll
+            delay={150}
+            className="relative mt-4 md:mt-12 lg:mt-16"
+          >
             <div className="relative rounded-[2rem] border-4 border-white/70 bg-gradient-to-br from-[#D9B382] via-[#C4A876] to-[#8B6B4F] p-3 shadow-xl dark:border-[#3D342D]/80 sm:rounded-[2.5rem] sm:p-5">
               <div
                 aria-hidden="true"
@@ -637,7 +640,8 @@ export default function Landing() {
                             </span>
                             <span className="mt-2 grid grid-cols-2 gap-1.5 text-[10px] font-semibold text-gray-700 dark:text-gray-200">
                               <span className="truncate rounded-lg bg-[#EBE7DF]/70 px-2 py-1.5 dark:bg-[#2A2521]">
-                                Colokan · {place.colokanProbability || "Belum ada data"}
+                                Colokan ·{" "}
+                                {place.colokanProbability || "Belum ada data"}
                               </span>
                               <span className="truncate rounded-lg bg-[#EBE7DF]/70 px-2 py-1.5 dark:bg-[#2A2521]">
                                 Wi-Fi · {place.wifiStatus || "Belum ada data"}
