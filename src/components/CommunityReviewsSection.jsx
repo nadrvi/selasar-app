@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef } from "react";
 import {
   FaStar,
   FaWifi,
@@ -42,19 +42,6 @@ const VISIT_TIME_LABEL = {
 
 /* ─── Helpers ───────────────────────────────────────────────── */
 
-function StarRow({ rating }) {
-  return (
-    <div className="flex items-center gap-0.5">
-      {[1,2,3,4,5].map((s) => (
-        <FaStar
-          key={s}
-          size={12}
-          className={s <= rating ? "text-amber-400" : "text-gray-200 dark:text-gray-700"}
-        />
-      ))}
-    </div>
-  );
-}
 
 function MetricPill({ icon: Icon, iconColor, label, value }) {
   return (

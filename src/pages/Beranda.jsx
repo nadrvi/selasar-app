@@ -1,4 +1,6 @@
+/* eslint-disable react-hooks/set-state-in-effect */
 import { useState, useEffect, useRef } from "react";
+import { createPortal } from "react-dom";
 import { Link, useNavigate } from "react-router-dom";
 import textLogo from "../assets/text-logo.png";
 import SelasarMap from "../components/SelasarMap";
@@ -29,6 +31,8 @@ import {
   FaRegBookmark,
   FaCheckCircle,
   FaDoorOpen,
+  FaSun,
+  FaMoon,
 } from "react-icons/fa";
 
 import CommunityReviewModal from "../components/CommunityReviewModal";
@@ -168,6 +172,139 @@ export default function Beranda() {
   const [greeting, setGreeting] = useState("halo, ");
   const [hintIndex, setHintIndex] = useState(0);
   const [headingIndex, setHeadingIndex] = useState(0);
+  const [now, setNow] = useState(() => new Date());
+  const [clockOpen, setClockOpen] = useState(false);
+  const [clockFloating, setClockFloating] = useState(false);
+  const clockRef = useRef(null);
+  const floatingClockRef = useRef(null);
+  const clockPopoverRef = useRef(null);
+  const [clockPosition, setClockPosition] = useState({ left: 16, top: 112 });
+
+  useEffect(() => {
+    const updateClock = () => setNow(new Date());
+    const timer = window.setInterval(updateClock, 30 * 1000);
+    document.addEventListener("visibilitychange", updateClock);
+    return () => {
+      window.clearInterval(timer);
+      document.removeEventListener("visibilitychange", updateClock);
+    };
+  }, []);
+
+  const hour = Number(
+    now.toLocaleString("en-US", {
+      timeZone: "Asia/Jakarta",
+      hour: "numeric",
+      hour12: false,
+    }),
+  );
+  const timeLabel = now.toLocaleTimeString("id-ID", {
+    timeZone: "Asia/Jakarta",
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false,
+  });
+  const [clockHours, clockMinutes] = timeLabel.split(":");
+  const dateLabel = now.toLocaleDateString("id-ID", {
+    timeZone: "Asia/Jakarta",
+    weekday: "short",
+    day: "numeric",
+    month: "short",
+  });
+  const daySession =
+    hour < 10
+      ? { label: "Pagi produktif", icon: FaSun }
+      : hour < 15
+        ? { label: "Siang fokus", icon: FaSun }
+        : hour < 18
+          ? { label: "Sore santai", icon: FaSun }
+          : { label: "Malam tenang", icon: FaMoon };
+  const SessionIcon = daySession.icon;
+  const sessionSuggestion =
+    hour < 10
+      ? "Cari tempat yang baru buka dan suasananya masih tenang."
+      : hour < 15
+        ? "Saat yang pas untuk fokus di spot dengan suasana kondusif."
+        : hour < 18
+          ? "Ambil jeda dan temukan tempat yang nyaman untuk bersantai."
+          : "Prioritaskan spot tenang untuk nugas atau me-time malam.";
+
+  useEffect(() => {
+    const closeOnOutsideClick = (event) => {
+      if (clockRef.current?.contains(event.target)) return;
+      if (floatingClockRef.current?.contains(event.target)) return;
+      if (clockPopoverRef.current?.contains(event.target)) return;
+      setClockOpen(false);
+    };
+    const closeOnEscape = (event) => {
+      if (event.key === "Escape") setClockOpen(false);
+    };
+    document.addEventListener("pointerdown", closeOnOutsideClick);
+    document.addEventListener("keydown", closeOnEscape);
+    return () => {
+      document.removeEventListener("pointerdown", closeOnOutsideClick);
+      document.removeEventListener("keydown", closeOnEscape);
+    };
+  }, []);
+
+  useEffect(() => {
+    let ticking = false;
+    const updateFloatingState = () => {
+      const y = window.scrollY;
+      const isMobile = window.innerWidth < 640;
+      const enterThreshold = isMobile ? 120 : 180;
+      const exitThreshold = isMobile ? 70 : 120;
+      setClockFloating((floating) => {
+        if (!floating && y >= enterThreshold) return true;
+        if (floating && y <= exitThreshold) return false;
+        return floating;
+      });
+      ticking = false;
+    };
+    const onScroll = () => {
+      if (ticking) return;
+      ticking = true;
+      window.requestAnimationFrame(updateFloatingState);
+    };
+    updateFloatingState();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  useEffect(() => {
+    if (!clockOpen) return;
+
+    const updateClockPosition = () => {
+      const anchor = floatingClockRef.current || clockRef.current;
+      if (!anchor) return;
+      const rect = anchor.getBoundingClientRect();
+      const popoverWidth = Math.min(264, window.innerWidth - 32);
+      const left = floatingClockRef.current
+        ? Math.max(
+            16,
+            Math.min(rect.right + 10, window.innerWidth - popoverWidth - 16),
+          )
+        : Math.max(
+            16,
+            Math.min(rect.left, window.innerWidth - popoverWidth - 16),
+          );
+      const estimatedHeight = window.innerWidth < 640 ? 280 : 310;
+      const preferredTop = floatingClockRef.current
+        ? rect.top
+        : rect.bottom + 9;
+      const top = preferredTop + estimatedHeight <= window.innerHeight - 16
+        ? preferredTop
+        : Math.max(16, rect.top - estimatedHeight - 9);
+      setClockPosition({ left, top });
+    };
+
+    updateClockPosition();
+    window.addEventListener("resize", updateClockPosition);
+    window.addEventListener("scroll", updateClockPosition, true);
+    return () => {
+      window.removeEventListener("resize", updateClockPosition);
+      window.removeEventListener("scroll", updateClockPosition, true);
+    };
+  }, [clockOpen]);
   useEffect(() => {
     const timer = setInterval(() => {
       setHeadingIndex((i) => (i + 1) % headingTexts.length);
@@ -288,7 +425,6 @@ export default function Beranda() {
 
   useEffect(() => {
     const hour = new Date().getHours();
-    // eslint-disable-next-line react-hooks/set-state-in-effect
     if (hour < 10) setGreeting("Pagi yang cerah,");
     else if (hour < 15) setGreeting("Siang ini,");
     else if (hour < 18) setGreeting("Sore ini,");
@@ -469,9 +605,41 @@ export default function Beranda() {
           to { opacity: 1; transform: translateY(0); }
         }
         .animate-fade-in-hint { animation: fadeInHint 0.5s ease-out; }
+        @keyframes clockEnter {
+          0% { opacity: 0; transform: translateY(7px) scale(.94); filter: blur(3px); }
+          60% { opacity: 1; transform: translateY(-1px) scale(1.018); filter: blur(0); }
+          100% { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+        }
+        @keyframes clockIconFloat {
+          0%, 100% { transform: translateY(0) rotate(0deg) scale(1); }
+          50% { transform: translateY(-1.5px) rotate(-4deg) scale(1.06); }
+        }
+        @keyframes clockColonPulse {
+          0%, 38%, 100% { opacity: 1; transform: scaleY(1); }
+          50%, 62% { opacity: .38; transform: scaleY(.68); }
+        }
+        @keyframes clockPopoverIn {
+          0% { opacity: 0; transform: translateY(-10px) scale(.94) rotateX(5deg); filter: blur(5px); }
+          68% { opacity: 1; transform: translateY(3px) scale(1.012) rotateX(-1deg); filter: blur(0); }
+          100% { opacity: 1; transform: translateY(0) scale(1) rotateX(0); filter: blur(0); }
+        }
+        @keyframes floatingClockIn {
+          0% { opacity: 0; transform: translateX(-18px) scale(.86); filter: blur(4px); }
+          72% { opacity: 1; transform: translateX(3px) scale(1.025); filter: blur(0); }
+          100% { opacity: 1; transform: translateX(0) scale(1); filter: blur(0); }
+        }
+        .clock-panel { box-shadow: 0 5px 16px rgba(89,74,66,.07); }
+        .clock-panel:hover { box-shadow: 0 9px 24px rgba(89,74,66,.12); }
+        .floating-clock { animation: floatingClockIn .48s cubic-bezier(.22,1,.36,1); }
+        .clock-popover { animation: clockPopoverIn 0.46s cubic-bezier(.22,1,.36,1); transform-origin: top left; perspective: 600px; }
+        .animate-clock-enter { animation: clockEnter 0.55s cubic-bezier(.22,1,.36,1); }
+        .animate-clock-icon { animation: clockIconFloat 3.2s ease-in-out infinite; }
+        .animate-clock-colon { animation: clockColonPulse 1.8s ease-in-out infinite; }
         .hide-scrollbar::-webkit-scrollbar { display: none; }
         @media (prefers-reduced-motion: reduce) {
-          .animate-blob-float, .animate-blob-float-slow, .animate-fade-in-hint { animation: none; }
+          .animate-blob-float, .animate-blob-float-slow, .animate-fade-in-hint,
+          .animate-clock-enter, .animate-clock-icon, .animate-clock-colon,
+          .clock-popover, .floating-clock { animation: none; }
         }
       `}</style>
 
@@ -489,13 +657,171 @@ export default function Beranda() {
               : "opacity-100 translate-y-0"
           }`}
         >
-          <div className="w-11 sm:w-[76px] shrink-0"></div>
+          <div
+            ref={clockRef}
+            className={`relative shrink-0 sm:ml-2 md:ml-5 transition-all duration-400 ease-[cubic-bezier(.22,1,.36,1)] ${
+              clockFloating
+                ? "pointer-events-none -translate-x-4 scale-95 opacity-0"
+                : "translate-x-0 scale-100 opacity-100"
+            }`}
+          >
+            <button
+              type="button"
+              onClick={() => setClockOpen((open) => !open)}
+              aria-expanded={clockOpen}
+              aria-controls="beranda-clock-popover"
+              aria-haspopup="dialog"
+              className="clock-panel h-[42px] w-[82px] rounded-full border border-white/60 bg-white/75 px-2 backdrop-blur-md transition-all duration-300 hover:-translate-y-0.5 hover:bg-white/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8B6B4F] focus-visible:ring-offset-2 active:scale-[0.98] dark:border-white/[0.08] dark:bg-[#2A2521]/85 dark:hover:bg-[#332C27] sm:h-auto sm:w-auto sm:min-w-[158px] sm:rounded-2xl sm:px-2.5 sm:py-2"
+              aria-label={`${daySession.label}, ${timeLabel}, ${dateLabel}. Buka ringkasan waktu`}
+            >
+              <div className="relative z-[1] flex items-center justify-center gap-2">
+                <div
+                  className={`hidden h-7 w-7 shrink-0 items-center justify-center rounded-[10px] border sm:flex ${
+                    hour >= 18
+                      ? "border-[#C4A876]/20 bg-[#C4A876]/10 text-[#C4A876]"
+                      : "border-[#D6A85F]/20 bg-[#D6A85F]/10 text-[#C69248]"
+                  } dark:border-white/[0.06] dark:bg-white/[0.04]`}
+                >
+                  <SessionIcon size={12} className="animate-clock-icon" aria-hidden="true" />
+                </div>
+                <div className="flex min-w-0 flex-col items-center leading-none sm:items-start">
+                  <span
+                    key={timeLabel}
+                    className="animate-clock-enter flex items-baseline text-[14px] font-black tabular-nums leading-none tracking-[-0.02em] text-[#594A42] dark:text-[#F5F2EB] sm:text-[16px]"
+                  >
+                    <span key={`hours-${clockHours}`}>{clockHours}</span>
+                    <span className="animate-clock-colon mx-0.5 text-[#8B6B4F] dark:text-[#C4A876]">:</span>
+                    <span key={`minutes-${clockMinutes}`}>{clockMinutes}</span>
+                  </span>
+                  <div className="mt-1 hidden items-center gap-1 whitespace-nowrap text-[7.5px] font-bold leading-none sm:flex">
+                    <span
+                      key={dateLabel}
+                      className="animate-clock-enter uppercase tracking-[0.06em] text-[#8B6B4F] dark:text-[#C4A876]"
+                    >
+                      {dateLabel}
+                    </span>
+                  </div>
+                  <span className="mt-0.5 hidden whitespace-nowrap text-[7.5px] font-semibold leading-none text-gray-500 dark:text-gray-400 sm:inline">
+                    {daySession.label}
+                  </span>
+                </div>
+              </div>
+            </button>
+
+            {clockFloating && createPortal(
+              <button
+                ref={floatingClockRef}
+                type="button"
+                onClick={() => setClockOpen((open) => !open)}
+                aria-expanded={clockOpen}
+                aria-controls="beranda-clock-popover"
+                aria-label={`${daySession.label}, ${timeLabel}, ${dateLabel}. Buka ringkasan waktu`}
+                className="floating-clock clock-panel fixed bottom-[calc(18px+env(safe-area-inset-bottom))] left-3 z-[850] flex h-[42px] w-[82px] items-center justify-center gap-1.5 rounded-full border border-white/70 bg-white/88 px-2 shadow-[0_12px_28px_rgba(89,74,66,0.14)] backdrop-blur-xl transition-transform duration-300 hover:-translate-y-0.5 hover:scale-[1.015] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8B6B4F] dark:border-white/[0.08] dark:bg-[#2A2521]/90 dark:shadow-[0_12px_28px_rgba(0,0,0,0.36)] sm:bottom-auto sm:left-5 sm:top-[38%] sm:h-[58px] sm:w-auto sm:justify-start sm:gap-2 sm:rounded-2xl sm:px-2.5"
+              >
+                <div
+                  className={`hidden h-8 w-8 shrink-0 items-center justify-center rounded-[11px] border sm:flex ${
+                    hour >= 18
+                      ? "border-[#C4A876]/20 bg-[#C4A876]/10 text-[#C4A876]"
+                      : "border-[#D6A85F]/20 bg-[#D6A85F]/10 text-[#C69248]"
+                  } dark:border-white/[0.06] dark:bg-white/[0.04]`}
+                >
+                  <SessionIcon size={13} className="animate-clock-icon" aria-hidden="true" />
+                </div>
+                <div className="flex flex-col items-center leading-none">
+                  <span className="flex items-baseline text-[16px] font-black tabular-nums leading-none text-[#594A42] dark:text-[#F5F2EB]">
+                    {clockHours}<span className="animate-clock-colon mx-0.5 text-[#8B6B4F] dark:text-[#C4A876]">:</span>{clockMinutes}
+                  </span>
+                  <span className="mt-1 hidden max-w-[82px] truncate text-[7.5px] font-bold uppercase tracking-[0.06em] text-[#8B6B4F] dark:text-[#C4A876] sm:inline">
+                    {daySession.label}
+                  </span>
+                </div>
+              </button>,
+              document.body,
+            )}
+
+            {clockOpen && createPortal(
+              <div
+                ref={clockPopoverRef}
+                id="beranda-clock-popover"
+                role="dialog"
+                aria-label="Ringkasan waktu dan rekomendasi"
+                style={{ left: clockPosition.left, top: clockPosition.top }}
+                className="clock-popover fixed z-[1000] w-[min(264px,calc(100vw-32px))] max-h-[65vh] overflow-y-auto rounded-3xl border border-white/70 bg-[#FDFCF9]/95 shadow-[0_16px_42px_rgba(89,74,66,0.16)] backdrop-blur-xl scrollbar-none dark:border-[#4A4039] dark:bg-[#2A2521]/95 dark:shadow-[0_16px_42px_rgba(0,0,0,0.36)]"
+              >
+                <div className="border-b border-[#E9E4DA] px-4 py-3.5 dark:border-[#403732]">
+                  <div className="flex items-start justify-between gap-4">
+                    <div>
+                      <p className="text-[10px] font-extrabold uppercase tracking-[0.16em] text-[#8B6B4F] dark:text-[#C4A876]">
+                        {daySession.label}
+                      </p>
+                      <p className="mt-1 text-xl font-black tabular-nums tracking-tight text-[#594A42] dark:text-[#F5F2EB]">
+                        {timeLabel} <span className="text-xs font-bold text-gray-400 dark:text-gray-500">WIB</span>
+                      </p>
+                    </div>
+                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-2xl bg-[#D9B382]/15 text-[#8B6B4F] dark:bg-[#C4A876]/10 dark:text-[#C4A876]">
+                      <SessionIcon size={15} aria-hidden="true" />
+                    </div>
+                  </div>
+                  <p className="mt-2 text-xs font-medium leading-relaxed text-gray-500 dark:text-gray-300">
+                    {dateLabel}
+                  </p>
+                </div>
+
+                <div className="px-4 py-3.5">
+                  <p className="text-xs font-bold leading-relaxed text-[#594A42] dark:text-[#F5F2EB]">
+                    {sessionSuggestion}
+                  </p>
+                  <div className="mt-3 grid grid-cols-2 gap-2">
+                    <div className="rounded-xl border border-[#ECE7DE] bg-[#F7F4EE] px-3 py-2.5 dark:border-[#403732] dark:bg-[#201B17]">
+                      <p className="text-[9px] font-bold uppercase tracking-[0.08em] text-gray-400 dark:text-gray-500">
+                        Spot aktif
+                      </p>
+                      <p className="mt-1 text-lg font-black text-[#594A42] dark:text-[#F5F2EB]">
+                        {isPlacesLoading ? "—" : placesList.length}
+                      </p>
+                    </div>
+                    <div className="rounded-xl border border-[#ECE7DE] bg-[#F7F4EE] px-3 py-2.5 dark:border-[#403732] dark:bg-[#201B17]">
+                      <p className="text-[9px] font-bold uppercase tracking-[0.08em] text-gray-400 dark:text-gray-500">
+                        Favorit
+                      </p>
+                      <p className="mt-1 text-lg font-black text-[#594A42] dark:text-[#F5F2EB]">
+                        {favorites.size}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="mt-3 grid grid-cols-2 gap-2">
+                    <button
+                      type="button"
+                      onClick={() => handleNavigate("/searching")}
+                      className="flex items-center justify-center gap-2 rounded-full bg-[#594A42] px-3 py-2.5 text-xs font-extrabold text-white transition-all hover:bg-[#433731] active:scale-95 dark:bg-[#8B6B4F] dark:hover:bg-[#A17C5D]"
+                    >
+                      <FaSearch size={11} aria-hidden="true" />
+                      Cari spot
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setShowFavoritesOnly(true);
+                        setClockOpen(false);
+                      }}
+                      className="flex items-center justify-center gap-2 rounded-full border border-[#D8D0C4] bg-white px-3 py-2.5 text-xs font-extrabold text-[#594A42] transition-all hover:bg-[#F7F4EE] active:scale-95 dark:border-[#51463F] dark:bg-[#332C27] dark:text-[#F5F2EB] dark:hover:bg-[#403732]"
+                    >
+                      <FaBookmark size={11} aria-hidden="true" />
+                      Favorit
+                    </button>
+                  </div>
+                </div>
+              </div>,
+              document.body,
+            )}
+          </div>
           <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 flex flex-col items-center cursor-pointer transition-transform duration-300 hover:scale-105">
             <img
               src={textLogo}
               alt="Selasar Logo"
               style={{ viewTransitionName: "selasar-logo" }}
-              className="h-14 sm:h-16 w-auto object-contain"
+              className="h-14 sm:h-16 w-auto object-contain dark:brightness-0 dark:invert"
             />
           </div>
           <Link

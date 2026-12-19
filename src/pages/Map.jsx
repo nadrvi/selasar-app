@@ -1,3 +1,4 @@
+/* eslint-disable react-hooks/set-state-in-effect */
 import {
   useState,
   useEffect,
@@ -18,7 +19,6 @@ import {
   FaCompass,
   FaChevronUp,
   FaChevronDown,
-  FaPen,
   FaCheckCircle,
   FaDoorOpen,
 } from "react-icons/fa";

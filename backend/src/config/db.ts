@@ -33,21 +33,25 @@ const databaseSsl = {
   rejectUnauthorized: process.env.NODE_ENV === 'production',
 };
 
-export const pool = new Pool({
-  connectionString,
-  ssl: databaseSsl,
-  max: 20,
-  idleTimeoutMillis: 30000,
-  connectionTimeoutMillis: 10000,
-});
+export const pool = process.env.SELASAR_WORKER_RUNTIME === 'cloudflare'
+  ? (null as unknown as InstanceType<typeof Pool>)
+  : new Pool({
+      connectionString,
+      ssl: databaseSsl,
+      max: 20,
+      idleTimeoutMillis: 30000,
+      connectionTimeoutMillis: 10000,
+    });
 
-pool.on('error', (err) => {
-  console.error(JSON.stringify({
-    event: 'db.pool.error',
-    code: getErrorCode(err),
-    errorType: err.name || 'Error',
-  }));
-});
+if (pool) {
+  pool.on('error', (err) => {
+    console.error(JSON.stringify({
+      event: 'db.pool.error',
+      code: getErrorCode(err),
+      errorType: err.name || 'Error',
+    }));
+  });
+}
 
 async function runTransaction<T>(
   client: PoolClient | InstanceType<typeof Client>,

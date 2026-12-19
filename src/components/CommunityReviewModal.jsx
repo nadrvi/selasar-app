@@ -1,14 +1,13 @@
-import React, { useState, useEffect } from "react";
+/* eslint-disable react-hooks/set-state-in-effect */
+import { useState, useEffect } from "react";
 import {
   FaTimes,
   FaStar,
   FaWifi,
   FaPlug,
-  FaVolumeMute,
   FaVolumeUp,
   FaChair,
   FaLightbulb,
-  FaShieldAlt,
   FaCheck,
   FaCoffee,
   FaLaptop,

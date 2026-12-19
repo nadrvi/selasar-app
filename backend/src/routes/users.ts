@@ -6,16 +6,45 @@ import { deleteObjectUrls } from '../config/s3.ts';
 
 export const usersRouter = new Hono();
 
+export const isValidBirthday = (value: unknown) => {
+  if (value === null || value === '') return true;
+  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const date = new Date(`${value}T00:00:00.000Z`);
+  return !Number.isNaN(date.valueOf()) && date.toISOString().slice(0, 10) === value;
+};
+
+export const isValidAvatarUrl = (value: unknown) => {
+  if (value === null || value === '') return true;
+  if (typeof value !== 'string' || value.length > 2048) return false;
+  try {
+    return new URL(value).protocol === 'https:';
+  } catch {
+    return false;
+  }
+};
+
 usersRouter.get('/me', async (c) => {
   const authUser = c.get('authUser');
   if (!authUser) {
     return c.json({ success: false, message: 'Autentikasi diperlukan.' }, 401);
   }
   const result = await query(
-    `SELECT id, firebase_uid, username, email, display_name, avatar_url, bio, birthday,
-            role, is_verified, total_reviews, total_checkins, total_bookmarks,
-            last_login_at, created_at
-     FROM users WHERE id = $1`,
+    `SELECT u.id, u.firebase_uid, u.username, u.email, u.display_name, u.avatar_url, u.bio, u.birthday,
+            u.role, u.is_verified, u.total_reviews, u.total_checkins, u.total_bookmarks,
+            u.last_login_at, u.created_at,
+            COALESCE(
+              json_agg(
+                DISTINCT jsonb_build_object(
+                  'code', b.code, 'name', b.name, 'emoji', b.icon_emoji,
+                  'description', b.description, 'awarded_at', ub.awarded_at
+                )
+              ) FILTER (WHERE b.id IS NOT NULL), '[]'
+            ) AS badges
+     FROM users u
+     LEFT JOIN user_badges ub ON ub.user_id = u.id
+     LEFT JOIN badges b ON b.id = ub.badge_id
+     WHERE u.id = $1
+     GROUP BY u.id`,
     [authUser.id],
   );
   if (!result.rows[0]) {
@@ -53,7 +82,7 @@ usersRouter.patch('/me', async (c) => {
       }
       values.push(typeof value === 'string' ? value.trim() : null);
     } else if (field === 'birthday') {
-      if (value !== null && value !== '' && typeof value !== 'string') {
+      if (!isValidBirthday(value)) {
         return c.json({ success: false, message: 'Tanggal lahir tidak valid.' }, 400);
       }
       values.push(value || null);
@@ -210,27 +239,11 @@ usersRouter.put('/:identifier/profile', async (c) => {
     const hasField = (field: string) => Object.prototype.hasOwnProperty.call(body, field);
     const isNullableText = (value: unknown, maxLength: number) =>
       value === null || (typeof value === 'string' && value.length <= maxLength);
-    const isValidBirthday = (value: unknown) => {
-      if (value === null || value === '') return true;
-      if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
-      const date = new Date(`${value}T00:00:00.000Z`);
-      return !Number.isNaN(date.valueOf()) && date.toISOString().slice(0, 10) === value;
-    };
-    const isValidAvatar = (value: unknown) => {
-      if (value === null || value === '') return true;
-      if (typeof value !== 'string' || value.length > 2048) return false;
-      try {
-        return new URL(value).protocol === 'https:';
-      } catch {
-        return false;
-      }
-    };
-
     if (
       (hasField('display_name') && !isNullableText(display_name, 100)) ||
       (hasField('bio') && !isNullableText(bio, 500)) ||
       (hasField('birthday') && !isValidBirthday(birthday)) ||
-      (hasField('avatar_url') && !isValidAvatar(avatar_url))
+      (hasField('avatar_url') && !isValidAvatarUrl(avatar_url))
     ) {
       return c.json({ success: false, message: 'Data profil tidak valid.' }, 400);
     }

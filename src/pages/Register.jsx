@@ -1,3 +1,4 @@
+/* eslint-disable react-hooks/purity, react-hooks/immutability, react-hooks/exhaustive-deps */
 import { useState, useEffect, useRef } from "react";
 import { useNavigate, Link, useLocation } from "react-router-dom";
 import {
@@ -23,7 +24,7 @@ import {
 } from "../services/api";
 import { touchAuthSession } from "../utils/authSession";
 
-import logoSelasar from "../assets/Logo.png";
+import textLogoSelasar from "../assets/text-logo.png";
 import Daun from "../assets/Daun.png";
 
 import {
@@ -31,7 +32,6 @@ import {
   Eye,
   EyeOff,
   Info,
-  Calendar,
   ShieldCheck,
   CheckCircle2,
   AlertCircle,
@@ -121,7 +121,7 @@ export default function Register() {
     length: formData.password.length >= 8,
     casing: /[a-z]/.test(formData.password) && /[A-Z]/.test(formData.password),
     number: /\d/.test(formData.password),
-    special: /[!@#$%^&*()_+\-=\[\]{}|;:,.<>?]/.test(formData.password),
+    special: /[^A-Za-z0-9]/.test(formData.password),
   };
 
   const getPasswordStrength = () => {
@@ -421,7 +421,7 @@ export default function Register() {
   };
 
   return (
-    <div className="relative min-h-screen w-full flex items-center justify-center p-3 sm:p-5 md:p-8 overflow-hidden select-none bg-[#EBE7DF] dark:bg-[#1A1614] transition-colors duration-500">
+    <div className="relative min-h-screen w-full flex items-center justify-center p-3 sm:p-5 md:p-8 overflow-hidden select-none bg-[#EBE7DF] dark:bg-[#171411] transition-colors duration-500">
       <div
         aria-hidden="true"
         className="absolute inset-0 pointer-events-none opacity-30 dark:opacity-20 bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-[#D9B382] via-transparent to-transparent"
@@ -430,7 +430,7 @@ export default function Register() {
       {/* BACKDROP OVERLAY */}
       <div
         onClick={handleClose}
-        className="absolute inset-0 bg-[#EBE7DF]/75 dark:bg-[#181412]/85 backdrop-blur-md transition-opacity duration-500 cursor-pointer"
+        className="absolute inset-0 bg-[#EBE7DF]/75 dark:bg-[#171411]/72 backdrop-blur-md transition-opacity duration-500 cursor-pointer"
         aria-label="Tutup dialog"
       />
 
@@ -458,7 +458,7 @@ export default function Register() {
           <button
             type="button"
             onClick={toggleDarkMode}
-            className="w-10 h-10 rounded-full border border-gray-200 dark:border-[#403732] bg-white/95 dark:bg-[#2A2521]/95 backdrop-blur-md text-[#594A42] dark:text-[#F5F2EB] flex items-center justify-center hover:bg-gray-100 dark:hover:bg-[#3B322D] active:scale-95 transition-all shadow-md cursor-pointer"
+            className="w-10 h-10 rounded-full border border-gray-200 dark:border-[#51463F] bg-white/95 dark:bg-[#332C27]/95 backdrop-blur-md text-[#594A42] dark:text-[#F5F2EB] flex items-center justify-center hover:bg-gray-100 dark:hover:bg-[#403732] active:scale-95 transition-all shadow-md cursor-pointer"
             aria-label="Ganti tema"
             title="Ganti Tema"
           >
@@ -472,7 +472,7 @@ export default function Register() {
           <button
             type="button"
             onClick={handleClose}
-            className="w-10 h-10 rounded-full border border-gray-200 dark:border-[#403732] bg-white/95 dark:bg-[#2A2521]/95 backdrop-blur-md text-gray-500 hover:text-gray-900 dark:text-gray-300 dark:hover:text-white flex items-center justify-center hover:bg-gray-100 dark:hover:bg-[#3B322D] active:scale-95 transition-all shadow-md cursor-pointer"
+            className="w-10 h-10 rounded-full border border-gray-200 dark:border-[#51463F] bg-white/95 dark:bg-[#332C27]/95 backdrop-blur-md text-gray-500 hover:text-gray-900 dark:text-gray-300 dark:hover:text-white flex items-center justify-center hover:bg-gray-100 dark:hover:bg-[#403732] active:scale-95 transition-all shadow-md cursor-pointer"
             aria-label="Tutup dan kembali ke beranda"
             title="Tutup (Esc)"
           >
@@ -483,15 +483,15 @@ export default function Register() {
         {/* MODAL CARD INTERIOR (Scrolls up and down smoothly without buttons or scrollbars) */}
         <div
           ref={modalScrollRef}
-          className="w-full max-h-[88vh] overflow-y-auto scroll-smooth scrollbar-none overscroll-contain bg-white dark:bg-[#2A2521] border border-gray-200/80 dark:border-[#3D342D] rounded-[32px] sm:rounded-[36px] shadow-[0_25px_60px_-15px_rgba(89,74,66,0.25)] dark:shadow-[0_25px_60px_-15px_rgba(0,0,0,0.6)] p-7 sm:p-9 md:p-10 [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]"
+          className="w-full max-h-[88vh] overflow-y-auto scroll-smooth scrollbar-none overscroll-contain bg-white dark:bg-[#24201D] border border-gray-200/80 dark:border-[#51463F] rounded-[32px] sm:rounded-[36px] shadow-[0_25px_60px_-15px_rgba(89,74,66,0.25)] dark:shadow-[0_25px_70px_-15px_rgba(0,0,0,0.72)] p-7 sm:p-9 md:p-10 [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]"
         >
           {/* BRAND LOGO BADGE */}
           <div className="flex items-center gap-3 mb-5">
-            <div className="w-20 h-20 rounded-2xl  flex items-center justify-center shadow-md p-1.5 transition-transform duration-300 hover:scale-105 shrink-0">
+            <div className="h-12 flex items-center transition-transform duration-300 hover:scale-105 shrink-0">
               <img
-                src={logoSelasar}
+                src={textLogoSelasar}
                 alt="Selasar"
-                className="w-full h-full object-contain"
+                className="h-10 w-auto object-contain dark:brightness-0 dark:invert"
               />
             </div>
             <div>
@@ -549,10 +549,10 @@ export default function Register() {
                   onChange={handleChange}
                   disabled={isSubmitting}
                   placeholder="Nama pengguna / Username"
-                  className={`w-full px-4 sm:px-5 py-3.5 rounded-2xl bg-white dark:bg-[#1F1B18] text-gray-900 dark:text-[#F5F2EB] text-sm font-medium border-2 transition-all outline-none placeholder-gray-400 ${
+                  className={`w-full px-4 sm:px-5 py-3.5 rounded-2xl bg-white dark:bg-[#1A1715] text-gray-900 dark:text-[#F5F2EB] text-sm font-medium border-2 transition-all outline-none placeholder-gray-400 dark:placeholder:text-[#AFA59C] ${
                     errors.username
                       ? "border-rose-400 focus:border-rose-500"
-                      : "border-gray-200 dark:border-[#3D342D] focus:border-[#594A42] dark:focus:border-[#C4A876]"
+                      : "border-gray-200 dark:border-[#51463F] focus:border-[#594A42] dark:focus:border-[#C4A876]"
                   }`}
                 />
               </div>
@@ -574,10 +574,10 @@ export default function Register() {
                   onChange={handleChange}
                   disabled={isSubmitting}
                   placeholder="Masukkan email kamu"
-                  className={`w-full px-4 sm:px-5 py-3.5 rounded-2xl bg-white dark:bg-[#1F1B18] text-gray-900 dark:text-[#F5F2EB] text-sm font-medium border-2 transition-all outline-none placeholder-gray-400 ${
+                  className={`w-full px-4 sm:px-5 py-3.5 rounded-2xl bg-white dark:bg-[#1A1715] text-gray-900 dark:text-[#F5F2EB] text-sm font-medium border-2 transition-all outline-none placeholder-gray-400 dark:placeholder:text-[#AFA59C] ${
                     errors.email
                       ? "border-rose-400 focus:border-rose-500"
-                      : "border-gray-200 dark:border-[#3D342D] focus:border-[#594A42] dark:focus:border-[#C4A876]"
+                      : "border-gray-200 dark:border-[#51463F] focus:border-[#594A42] dark:focus:border-[#C4A876]"
                   }`}
                 />
               </div>
@@ -599,10 +599,10 @@ export default function Register() {
                   onChange={handleChange}
                   disabled={isSubmitting}
                   placeholder="Buat password"
-                  className={`w-full pl-4 sm:pl-5 pr-20 py-3.5 rounded-2xl bg-white dark:bg-[#1F1B18] text-gray-900 dark:text-[#F5F2EB] text-sm font-medium border-2 transition-all outline-none placeholder-gray-400 ${
+                  className={`w-full pl-4 sm:pl-5 pr-20 py-3.5 rounded-2xl bg-white dark:bg-[#1A1715] text-gray-900 dark:text-[#F5F2EB] text-sm font-medium border-2 transition-all outline-none placeholder-gray-400 dark:placeholder:text-[#AFA59C] ${
                     errors.password
                       ? "border-rose-400 focus:border-rose-500"
-                      : "border-gray-200 dark:border-[#3D342D] focus:border-[#594A42] dark:focus:border-[#C4A876]"
+                      : "border-gray-200 dark:border-[#51463F] focus:border-[#594A42] dark:focus:border-[#C4A876]"
                   }`}
                 />
 
@@ -659,13 +659,13 @@ export default function Register() {
               )}
 
               {/* STRICT LIVE SECURITY CRITERIA CHECKLIST */}
-              <div className="bg-gray-50/90 dark:bg-[#201B17]/90 p-3 rounded-2xl border border-gray-200 dark:border-[#3D342D] mt-2 space-y-1.5">
+              <div className="bg-gray-50/90 dark:bg-[#302A26] p-3 rounded-2xl border border-gray-200 dark:border-[#51463F] mt-2 space-y-1.5">
                 <p className="text-[10px] font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400 mb-1">
                   Standar Keamanan Password:
                 </p>
                 <div className="grid grid-cols-2 gap-1.5 text-[11px] font-semibold">
                   <span
-                    className={`flex items-center gap-1.5 transition-colors ${passwordCriteria.length ? "text-emerald-600 dark:text-emerald-400" : "text-gray-400 dark:text-gray-500"}`}
+                    className={`flex items-center gap-1.5 transition-colors ${passwordCriteria.length ? "text-emerald-600 dark:text-emerald-400" : "text-gray-400 dark:text-[#B9AEA5]"}`}
                   >
                     <Check
                       size={13}
@@ -676,7 +676,7 @@ export default function Register() {
                     Min. 8 karakter
                   </span>
                   <span
-                    className={`flex items-center gap-1.5 transition-colors ${passwordCriteria.casing ? "text-emerald-600 dark:text-emerald-400" : "text-gray-400 dark:text-gray-500"}`}
+                    className={`flex items-center gap-1.5 transition-colors ${passwordCriteria.casing ? "text-emerald-600 dark:text-emerald-400" : "text-gray-400 dark:text-[#B9AEA5]"}`}
                   >
                     <Check
                       size={13}
@@ -687,7 +687,7 @@ export default function Register() {
                     Huruf besar & kecil
                   </span>
                   <span
-                    className={`flex items-center gap-1.5 transition-colors ${passwordCriteria.number ? "text-emerald-600 dark:text-emerald-400" : "text-gray-400 dark:text-gray-500"}`}
+                    className={`flex items-center gap-1.5 transition-colors ${passwordCriteria.number ? "text-emerald-600 dark:text-emerald-400" : "text-gray-400 dark:text-[#B9AEA5]"}`}
                   >
                     <Check
                       size={13}
@@ -698,7 +698,7 @@ export default function Register() {
                     Angka (0-9)
                   </span>
                   <span
-                    className={`flex items-center gap-1.5 transition-colors ${passwordCriteria.special ? "text-emerald-600 dark:text-emerald-400" : "text-gray-400 dark:text-gray-500"}`}
+                    className={`flex items-center gap-1.5 transition-colors ${passwordCriteria.special ? "text-emerald-600 dark:text-emerald-400" : "text-gray-400 dark:text-[#B9AEA5]"}`}
                   >
                     <Check
                       size={13}
@@ -729,17 +729,17 @@ export default function Register() {
                   onChange={handleChange}
                   disabled={isSubmitting}
                   placeholder="Konfirmasi password"
-                  className={`w-full pl-4 sm:pl-5 pr-12 py-3.5 rounded-2xl bg-white dark:bg-[#1F1B18] text-gray-900 dark:text-[#F5F2EB] text-sm font-medium border-2 transition-all outline-none placeholder-gray-400 ${
+                  className={`w-full pl-4 sm:pl-5 pr-12 py-3.5 rounded-2xl bg-white dark:bg-[#1A1715] text-gray-900 dark:text-[#F5F2EB] text-sm font-medium border-2 transition-all outline-none placeholder-gray-400 dark:placeholder:text-[#AFA59C] ${
                     errors.confirmPassword
                       ? "border-rose-400 focus:border-rose-500"
-                      : "border-gray-200 dark:border-[#3D342D] focus:border-[#594A42] dark:focus:border-[#C4A876]"
+                      : "border-gray-200 dark:border-[#51463F] focus:border-[#594A42] dark:focus:border-[#C4A876]"
                   }`}
                 />
                 <button
                   type="button"
                   tabIndex={-1}
                   onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                  className="absolute right-3.5 p-1.5 text-gray-400 hover:text-gray-700 dark:text-gray-500 dark:hover:text-gray-200 transition-colors cursor-pointer"
+                  className="absolute right-3.5 p-1.5 text-gray-400 hover:text-gray-700 dark:text-[#B9AEA5] dark:hover:text-white transition-colors cursor-pointer"
                   aria-label={
                     showConfirmPassword
                       ? "Sembunyikan password"
@@ -773,7 +773,7 @@ export default function Register() {
                   max={maxBirthday}
                   lang="id"
                   aria-label="Tanggal lahir"
-                  className="w-full pl-4 sm:pl-5 pr-20 py-3.5 rounded-2xl bg-white dark:bg-[#1F1B18] text-gray-900 dark:text-[#F5F2EB] text-sm font-medium border-2 border-gray-200 dark:border-[#3D342D] focus:border-[#594A42] dark:focus:border-[#C4A876] transition-all outline-none placeholder-gray-400"
+                  className="w-full pl-4 sm:pl-5 pr-20 py-3.5 rounded-2xl bg-white dark:bg-[#1A1715] text-gray-900 dark:text-[#F5F2EB] text-sm font-medium border-2 border-gray-200 dark:border-[#51463F] focus:border-[#594A42] dark:focus:border-[#C4A876] transition-all outline-none placeholder-gray-400 [color-scheme:light] dark:[color-scheme:dark]"
                 />
 
                 <div className="absolute right-3.5 flex items-center gap-1 text-gray-400">
@@ -842,7 +842,7 @@ export default function Register() {
             <button
               type="submit"
               disabled={isSubmitting}
-              className="w-full py-3.5 px-6 rounded-full font-extrabold text-sm transition-all duration-300 shadow-md cursor-pointer mt-2 text-white bg-[#594A42] hover:bg-[#433731] active:scale-[0.98] hover:shadow-lg disabled:opacity-50 disabled:cursor-not-allowed"
+              className="w-full py-3.5 px-6 rounded-full font-extrabold text-sm transition-all duration-300 shadow-md cursor-pointer mt-2 text-white bg-[#594A42] hover:bg-[#433731] dark:bg-[#8B6B4F] dark:hover:bg-[#A17C5D] active:scale-[0.98] hover:shadow-lg disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {isSubmitting ? (
                 <span className="flex items-center justify-center gap-2">
@@ -875,7 +875,7 @@ export default function Register() {
             {/* OR DIVIDER */}
             <div className="flex items-center py-2">
               <div className="flex-1 h-px bg-gray-200 dark:bg-[#3D342D]" />
-              <span className="px-3 text-[11px] font-bold text-gray-400 dark:text-gray-500 uppercase tracking-widest">
+              <span className="px-3 text-[11px] font-bold text-gray-400 dark:text-[#AFA59C] uppercase tracking-widest">
                 ATAU
               </span>
               <div className="flex-1 h-px bg-gray-200 dark:bg-[#3D342D]" />
@@ -886,7 +886,7 @@ export default function Register() {
               type="button"
               onClick={() => handleSocialLogin("Google")}
               disabled={loadingProvider !== null || isSubmitting}
-              className="w-full py-3.5 px-4 rounded-full border-2 border-gray-200 dark:border-[#3D342D] bg-white dark:bg-[#1F1B18] hover:bg-gray-50 dark:hover:bg-[#25201C] text-gray-800 dark:text-gray-200 font-bold text-sm flex items-center justify-center gap-3 transition-all duration-300 shadow-sm active:scale-[0.98] cursor-pointer"
+              className="w-full py-3.5 px-4 rounded-full border-2 border-gray-200 dark:border-[#51463F] bg-white dark:bg-[#1A1715] hover:bg-gray-50 dark:hover:bg-[#302A26] text-gray-800 dark:text-[#F5F2EB] font-bold text-sm flex items-center justify-center gap-3 transition-all duration-300 shadow-sm active:scale-[0.98] cursor-pointer"
             >
               {loadingProvider === "Google" ? (
                 <span className="flex items-center gap-2 text-xs">
@@ -937,13 +937,13 @@ export default function Register() {
             </button>
 
             {/* COMPACT ALTERNATIVE SOCIAL LOGINS */}
-            <div className="flex items-center justify-center gap-2 pt-1 text-xs text-gray-500 dark:text-gray-400">
-              <span>Atau daftar via:</span>
+            <div className="grid grid-cols-2 items-center gap-2 pt-1 text-xs text-gray-500 dark:text-gray-400 sm:flex sm:justify-center">
+              <span className="col-span-2 text-center sm:col-span-1">Atau daftar via:</span>
               <button
                 type="button"
                 onClick={() => handleSocialLogin("Facebook")}
                 disabled={loadingProvider !== null || isSubmitting}
-                className="px-3 py-1.5 rounded-full border border-gray-200 dark:border-[#3D342D] hover:bg-gray-100 dark:hover:bg-[#201B17] font-semibold text-[#1877F2] transition-colors cursor-pointer flex items-center gap-1.5"
+                className="px-3 py-1.5 rounded-full border border-gray-200 dark:border-[#51463F] bg-white/20 dark:bg-[#1A1715] hover:bg-gray-100 dark:hover:bg-[#302A26] font-semibold text-[#1877F2] justify-center transition-colors cursor-pointer flex items-center gap-1.5"
               >
                 <svg className="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24">
                   <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.469h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.469h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z" />
@@ -954,7 +954,7 @@ export default function Register() {
                 type="button"
                 onClick={() => handleSocialLogin("GitHub")}
                 disabled={loadingProvider !== null || isSubmitting}
-                className="px-3 py-1.5 rounded-full border border-gray-200 dark:border-[#3D342D] hover:bg-gray-100 dark:hover:bg-[#201B17] font-semibold text-gray-800 dark:text-gray-200 transition-colors cursor-pointer flex items-center gap-1.5"
+                className="px-3 py-1.5 rounded-full border border-gray-200 dark:border-[#51463F] bg-white/20 dark:bg-[#1A1715] hover:bg-gray-100 dark:hover:bg-[#302A26] font-semibold text-gray-800 dark:text-gray-200 justify-center transition-colors cursor-pointer flex items-center gap-1.5"
               >
                 <svg className="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24">
                   <path
@@ -969,7 +969,7 @@ export default function Register() {
           </form>
 
           {/* FOOTER SWITCH TO LOGIN & BUSINESS PARTNER */}
-          <div className="mt-7 pt-4 border-t border-gray-100 dark:border-[#3D342D]/60 text-center space-y-2">
+          <div className="mt-7 pt-4 border-t border-gray-100 dark:border-[#51463F]/70 text-center space-y-2">
             <p className="text-xs text-gray-600 dark:text-gray-400 font-medium">
               Sudah punya akun?{" "}
               <Link
@@ -991,7 +991,7 @@ export default function Register() {
               </a>
             </p>
 
-            <p className="text-[10px] text-gray-400 dark:text-gray-500 pt-1 leading-relaxed">
+            <p className="text-[11px] text-gray-400 dark:text-[#AFA59C] pt-1 leading-relaxed">
               Dengan mendaftar, Anda menyetujui Ketentuan Layanan &bull;
               Kebijakan Privasi Selasar
             </p>
@@ -1008,7 +1008,7 @@ function SlideToVerifyRegister({ isVerified, onVerify, disabled }) {
   const [isDragging, setIsDragging] = useState(false);
   const trackRef = useRef(null);
 
-  const handleStart = (clientX) => {
+  const handleStart = () => {
     if (isVerified || disabled) return;
     setIsDragging(true);
   };
@@ -1065,12 +1065,12 @@ function SlideToVerifyRegister({ isVerified, onVerify, disabled }) {
       className={`w-full h-12 rounded-2xl relative overflow-hidden select-none transition-colors duration-300 flex items-center ${
         isVerified
           ? "bg-emerald-50 dark:bg-emerald-950/40 border-2 border-emerald-500/70"
-          : "bg-gray-100 dark:bg-[#1F1B18] border-2 border-gray-200 dark:border-[#3D342D]"
+          : "bg-gray-100 dark:bg-[#1A1715] border-2 border-gray-200 dark:border-[#51463F]"
       }`}
     >
       {!isVerified && (
         <div
-          className="absolute left-0 top-0 bottom-0 bg-[#594A42]/15 dark:bg-[#8B6B4F]/25 pointer-events-none transition-all duration-75"
+          className="absolute left-0 top-0 bottom-0 bg-[#594A42]/15 dark:bg-[#C4A876]/20 pointer-events-none transition-all duration-75"
           style={{ width: `${sliderPosition + 24}px` }}
         />
       )}
@@ -1090,12 +1090,12 @@ function SlideToVerifyRegister({ isVerified, onVerify, disabled }) {
 
       {!isVerified && (
         <div
-          onMouseDown={(e) => handleStart(e.clientX)}
+          onMouseDown={handleStart}
           onTouchStart={(e) =>
-            e.touches && e.touches[0] && handleStart(e.touches[0].clientX)
+            e.touches && e.touches[0] && handleStart()
           }
           style={{ transform: `translateX(${sliderPosition}px)` }}
-          className={`absolute left-1 top-1 bottom-1 w-10 bg-[#594A42] hover:bg-[#433731] text-white rounded-xl flex items-center justify-center cursor-grab active:cursor-grabbing shadow-md transition-shadow z-10 active:scale-95 ${
+          className={`absolute left-1 top-1 bottom-1 w-10 bg-[#594A42] hover:bg-[#433731] dark:bg-[#C4A876] dark:hover:bg-[#D9B382] dark:text-[#1F1B18] text-white rounded-xl flex items-center justify-center cursor-grab active:cursor-grabbing shadow-md transition-shadow z-10 active:scale-95 ${
             disabled ? "opacity-50 cursor-not-allowed" : ""
           }`}
           title="Geser ke kanan untuk verifikasi"

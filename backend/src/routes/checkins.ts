@@ -5,6 +5,10 @@ import { logServerError } from '../utils/errors.ts';
 
 export const checkinsRouter = new Hono();
 
+export function isPositiveIntegerParam(value: string): boolean {
+  return /^\d+$/.test(value) && Number.isSafeInteger(Number(value)) && Number(value) >= 1;
+}
+
 // GET /api/checkins/user/:identifier - Get user's current active checkin
 checkinsRouter.get('/user/:identifier', async (c) => {
   try {
@@ -46,7 +50,7 @@ checkinsRouter.get('/user/:identifier', async (c) => {
 checkinsRouter.get('/place/:placeId', async (c) => {
   try {
     const placeId = c.req.param('placeId');
-    if (!/^\\d+$/.test(placeId) || Number(placeId) < 1) {
+    if (!isPositiveIntegerParam(placeId)) {
       return c.json({ success: false, message: 'ID tempat tidak valid.' }, 400);
     }
     const result = await query(

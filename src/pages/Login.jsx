@@ -1,3 +1,4 @@
+/* eslint-disable react-hooks/exhaustive-deps */
 import { useState, useEffect, useRef, useCallback } from "react";
 import { useNavigate, Link, useLocation } from "react-router-dom";
 import {
@@ -17,7 +18,7 @@ import { useTheme } from "../context/ThemeContext";
 import { apiFirebaseSession } from "../services/api";
 import { touchAuthSession } from "../utils/authSession";
 
-import logoSelasar from "../assets/Logo.png";
+import textLogoSelasar from "../assets/text-logo.png";
 import Daun from "../assets/Daun.png";
 
 import {
@@ -441,7 +442,7 @@ export default function Login() {
   };
 
   return (
-    <div className="relative min-h-screen w-full flex items-center justify-center p-3 sm:p-5 md:p-8 overflow-hidden select-none bg-[#EBE7DF] dark:bg-[#1A1614] transition-colors duration-500">
+    <div className="relative min-h-screen w-full flex items-center justify-center p-3 sm:p-5 md:p-8 overflow-hidden select-none bg-[#EBE7DF] dark:bg-[#171411] transition-colors duration-500">
       <div
         aria-hidden="true"
         className="absolute inset-0 pointer-events-none opacity-30 dark:opacity-20 bg-[radial-gradient(ellipse_at_top_left,_var(--tw-gradient-stops))] from-[#D9B382] via-transparent to-transparent"
@@ -450,7 +451,7 @@ export default function Login() {
       {/* BACKDROP OVERLAY */}
       <div
         onClick={handleClose}
-        className="absolute inset-0 bg-[#EBE7DF]/75 dark:bg-[#181412]/85 backdrop-blur-md transition-opacity duration-500 cursor-pointer"
+        className="absolute inset-0 bg-[#EBE7DF]/75 dark:bg-[#171411]/72 backdrop-blur-md transition-opacity duration-500 cursor-pointer"
         aria-label="Tutup dialog"
       />
 
@@ -478,7 +479,7 @@ export default function Login() {
           <button
             type="button"
             onClick={toggleDarkMode}
-            className="w-10 h-10 rounded-full border border-gray-200 dark:border-[#403732] bg-white/95 dark:bg-[#2A2521]/95 backdrop-blur-md text-[#594A42] dark:text-[#F5F2EB] flex items-center justify-center hover:bg-gray-100 dark:hover:bg-[#3B322D] active:scale-95 transition-all shadow-md cursor-pointer"
+            className="w-10 h-10 rounded-full border border-gray-200 dark:border-[#51463F] bg-white/95 dark:bg-[#332C27]/95 backdrop-blur-md text-[#594A42] dark:text-[#F5F2EB] flex items-center justify-center hover:bg-gray-100 dark:hover:bg-[#403732] active:scale-95 transition-all shadow-md cursor-pointer"
             aria-label="Ganti mode gelap/terang"
             title="Ganti Tema"
           >
@@ -492,7 +493,7 @@ export default function Login() {
           <button
             type="button"
             onClick={handleClose}
-            className="w-10 h-10 rounded-full border border-gray-200 dark:border-[#403732] bg-white/95 dark:bg-[#2A2521]/95 backdrop-blur-md text-gray-500 hover:text-gray-900 dark:text-gray-300 dark:hover:text-white flex items-center justify-center hover:bg-gray-100 dark:hover:bg-[#3B322D] active:scale-95 transition-all shadow-md cursor-pointer"
+            className="w-10 h-10 rounded-full border border-gray-200 dark:border-[#51463F] bg-white/95 dark:bg-[#332C27]/95 backdrop-blur-md text-gray-500 hover:text-gray-900 dark:text-gray-300 dark:hover:text-white flex items-center justify-center hover:bg-gray-100 dark:hover:bg-[#403732] active:scale-95 transition-all shadow-md cursor-pointer"
             aria-label="Tutup dan kembali ke beranda"
             title="Tutup (Esc)"
           >
@@ -503,18 +504,18 @@ export default function Login() {
         {/* MODAL CARD INTERIOR (Scrolls up and down seamlessly without buttons or scrollbars) */}
         <div
           ref={modalScrollRef}
-          className="w-full max-h-[88vh] overflow-y-auto scroll-smooth scrollbar-none overscroll-contain bg-white dark:bg-[#2A2521] border border-gray-200/80 dark:border-[#3D342D] rounded-[32px] sm:rounded-[36px] shadow-[0_25px_60px_-15px_rgba(89,74,66,0.25)] dark:shadow-[0_25px_60px_-15px_rgba(0,0,0,0.6)] flex flex-col md:flex-row [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]"
+          className="w-full max-h-[88vh] overflow-y-auto scroll-smooth scrollbar-none overscroll-contain bg-white dark:bg-[#24201D] border border-gray-200/80 dark:border-[#51463F] rounded-[32px] sm:rounded-[36px] shadow-[0_25px_60px_-15px_rgba(89,74,66,0.25)] dark:shadow-[0_25px_70px_-15px_rgba(0,0,0,0.72)] flex flex-col md:flex-row [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]"
         >
           {/* LEFT COLUMN: PINTEREST-STYLE LOGIN FORM */}
           <div className="w-full md:w-[56%] p-7 sm:p-9 md:p-11 flex flex-col justify-between relative">
             <div>
               {/* BRAND LOGO BADGE */}
               <div className="flex items-center gap-3 mb-5">
-                <div className="w-20 h-20 rounded-2xl  flex items-center justify-center shadow-md p-1.5 transition-transform duration-300 hover:scale-105 shrink-0">
+                <div className="h-12 flex items-center transition-transform duration-300 hover:scale-105 shrink-0">
                   <img
-                    src={logoSelasar}
+                    src={textLogoSelasar}
                     alt="Selasar"
-                    className="w-full h-full object-contain"
+                    className="h-10 w-auto object-contain dark:brightness-0 dark:invert"
                   />
                 </div>
                 <div>
@@ -606,10 +607,10 @@ export default function Login() {
                       onChange={handleChange}
                       disabled={lockoutTimer > 0 || isSubmitting}
                       placeholder="nama@email.com"
-                      className={`w-full px-4 sm:px-5 py-3.5 rounded-2xl bg-white dark:bg-[#1F1B18] text-gray-900 dark:text-[#F5F2EB] text-sm font-medium border-2 transition-all outline-none placeholder-gray-400 ${
+                      className={`w-full px-4 sm:px-5 py-3.5 rounded-2xl bg-white dark:bg-[#1A1715] text-gray-900 dark:text-[#F5F2EB] text-sm font-medium border-2 transition-all outline-none placeholder-gray-400 dark:placeholder:text-[#AFA59C] ${
                         errors.email
                           ? "border-rose-400 focus:border-rose-500"
-                          : "border-gray-200 dark:border-[#3D342D] focus:border-[#594A42] dark:focus:border-[#C4A876]"
+                          : "border-gray-200 dark:border-[#51463F] focus:border-[#594A42] dark:focus:border-[#C4A876]"
                       } ${lockoutTimer > 0 ? "opacity-50 cursor-not-allowed bg-gray-100 dark:bg-[#28221E]" : ""}`}
                     />
                   </div>
@@ -636,17 +637,17 @@ export default function Login() {
                       onChange={handleChange}
                       disabled={lockoutTimer > 0 || isSubmitting}
                       placeholder="Masukkan password kamu"
-                      className={`w-full pl-4 sm:pl-5 pr-12 py-3.5 rounded-2xl bg-white dark:bg-[#1F1B18] text-gray-900 dark:text-[#F5F2EB] text-sm font-medium border-2 transition-all outline-none placeholder-gray-400 ${
+                      className={`w-full pl-4 sm:pl-5 pr-12 py-3.5 rounded-2xl bg-white dark:bg-[#1A1715] text-gray-900 dark:text-[#F5F2EB] text-sm font-medium border-2 transition-all outline-none placeholder-gray-400 dark:placeholder:text-[#AFA59C] ${
                         errors.password
                           ? "border-rose-400 focus:border-rose-500"
-                          : "border-gray-200 dark:border-[#3D342D] focus:border-[#594A42] dark:focus:border-[#C4A876]"
+                          : "border-gray-200 dark:border-[#51463F] focus:border-[#594A42] dark:focus:border-[#C4A876]"
                       } ${lockoutTimer > 0 ? "opacity-50 cursor-not-allowed bg-gray-100 dark:bg-[#28221E]" : ""}`}
                     />
                     <button
                       type="button"
                       onClick={() => setShowPassword(!showPassword)}
                       tabIndex={-1}
-                      className="absolute right-3.5 p-1.5 text-gray-400 hover:text-gray-700 dark:text-gray-500 dark:hover:text-gray-200 transition-colors cursor-pointer"
+                      className="absolute right-3.5 p-1.5 text-gray-400 hover:text-gray-700 dark:text-[#B9AEA5] dark:hover:text-white transition-colors cursor-pointer"
                       aria-label={
                         showPassword ? "Sembunyikan password" : "Lihat password"
                       }
@@ -696,7 +697,7 @@ export default function Login() {
                   className={`w-full py-3.5 px-6 rounded-full font-extrabold text-sm transition-all duration-300 shadow-md cursor-pointer mt-2 text-white ${
                     lockoutTimer > 0 || isSubmitting
                       ? "bg-gray-300 dark:bg-[#3D342D] text-gray-500 cursor-not-allowed"
-                      : "bg-[#594A42] hover:bg-[#433731] active:scale-[0.98] hover:shadow-lg"
+                      : "bg-[#594A42] hover:bg-[#433731] dark:bg-[#8B6B4F] dark:hover:bg-[#A17C5D] active:scale-[0.98] hover:shadow-lg"
                   }`}
                 >
                   {isSubmitting ? (
@@ -730,7 +731,7 @@ export default function Login() {
                 {/* OR DIVIDER */}
                 <div className="flex items-center py-2">
                   <div className="flex-1 h-px bg-gray-200 dark:bg-[#3D342D]" />
-                  <span className="px-3 text-[11px] font-bold text-gray-400 dark:text-gray-500 uppercase tracking-widest">
+                  <span className="px-3 text-[11px] font-bold text-gray-400 dark:text-[#AFA59C] uppercase tracking-widest">
                     ATAU
                   </span>
                   <div className="flex-1 h-px bg-gray-200 dark:bg-[#3D342D]" />
@@ -741,7 +742,7 @@ export default function Login() {
                   type="button"
                   onClick={() => handleSocialLogin("Google")}
                   disabled={loadingProvider !== null || lockoutTimer > 0}
-                  className="w-full py-3.5 px-4 rounded-full border-2 border-gray-200 dark:border-[#3D342D] bg-white dark:bg-[#1F1B18] hover:bg-gray-50 dark:hover:bg-[#25201C] text-gray-800 dark:text-gray-200 font-bold text-sm flex items-center justify-center gap-3 transition-all duration-300 shadow-sm active:scale-[0.98] cursor-pointer"
+                  className="w-full py-3.5 px-4 rounded-full border-2 border-gray-200 dark:border-[#51463F] bg-white dark:bg-[#1A1715] hover:bg-gray-50 dark:hover:bg-[#302A26] text-gray-800 dark:text-[#F5F2EB] font-bold text-sm flex items-center justify-center gap-3 transition-all duration-300 shadow-sm active:scale-[0.98] cursor-pointer"
                 >
                   {loadingProvider === "Google" ? (
                     <span className="flex items-center gap-2 text-xs">
@@ -792,13 +793,13 @@ export default function Login() {
                 </button>
 
                 {/* COMPACT ALTERNATIVE LOGINS (Facebook & GitHub) */}
-                <div className="flex items-center justify-center gap-2 pt-1 text-xs text-gray-500 dark:text-gray-400">
-                  <span>Atau masuk via:</span>
+                <div className="grid grid-cols-2 items-center gap-2 pt-1 text-xs text-gray-500 dark:text-gray-400 sm:flex sm:justify-center">
+                  <span className="col-span-2 text-center sm:col-span-1">Atau masuk via:</span>
                   <button
                     type="button"
                     onClick={() => handleSocialLogin("Facebook")}
                     disabled={loadingProvider !== null || lockoutTimer > 0}
-                    className="px-3 py-1.5 rounded-full border border-gray-200 dark:border-[#3D342D] hover:bg-gray-100 dark:hover:bg-[#201B17] font-semibold text-[#1877F2] transition-colors cursor-pointer flex items-center gap-1.5"
+                    className="px-3 py-1.5 rounded-full border border-gray-200 dark:border-[#51463F] bg-white/20 dark:bg-[#1A1715] hover:bg-gray-100 dark:hover:bg-[#302A26] font-semibold text-[#1877F2] justify-center transition-colors cursor-pointer flex items-center gap-1.5"
                   >
                     <svg
                       className="w-3.5 h-3.5 fill-current"
@@ -812,7 +813,7 @@ export default function Login() {
                     type="button"
                     onClick={() => handleSocialLogin("GitHub")}
                     disabled={loadingProvider !== null || lockoutTimer > 0}
-                    className="px-3 py-1.5 rounded-full border border-gray-200 dark:border-[#3D342D] hover:bg-gray-100 dark:hover:bg-[#201B17] font-semibold text-gray-800 dark:text-gray-200 transition-colors cursor-pointer flex items-center gap-1.5"
+                    className="px-3 py-1.5 rounded-full border border-gray-200 dark:border-[#51463F] bg-white/20 dark:bg-[#1A1715] hover:bg-gray-100 dark:hover:bg-[#302A26] font-semibold text-gray-800 dark:text-gray-200 justify-center transition-colors cursor-pointer flex items-center gap-1.5"
                   >
                     <svg
                       className="w-3.5 h-3.5 fill-current"
@@ -833,7 +834,7 @@ export default function Login() {
                   <button
                     type="button"
                     onClick={() => setShowMobileQr(!showMobileQr)}
-                    className="w-full py-2.5 px-4 rounded-2xl bg-gray-100 dark:bg-[#1F1B18] text-xs font-bold text-[#594A42] dark:text-[#C4A876] flex items-center justify-center gap-2 cursor-pointer"
+                    className="w-full py-2.5 px-4 rounded-2xl bg-gray-100 dark:bg-[#1A1715] border border-transparent dark:border-[#51463F] text-xs font-bold text-[#594A42] dark:text-[#C4A876] flex items-center justify-center gap-2 cursor-pointer"
                   >
                     <QrCode size={16} />
                     <span>
@@ -846,7 +847,7 @@ export default function Login() {
 
                 {/* MOBILE EXPANDED QR CODE */}
                 {showMobileQr && (
-                  <div className="md:hidden p-4 rounded-2xl bg-[#FAF8F5] dark:bg-[#1F1B18] border border-gray-200 dark:border-[#3D342D] flex flex-col items-center text-center animate-fade-in">
+                  <div className="md:hidden p-4 rounded-2xl bg-[#FAF8F5] dark:bg-[#302A26] border border-gray-200 dark:border-[#51463F] flex flex-col items-center text-center animate-fade-in">
                     <div className="w-36 h-36 bg-white p-2.5 rounded-2xl shadow-sm border border-gray-200 flex items-center justify-center text-gray-400">
                       <QrCode size={64} />
                     </div>
@@ -859,7 +860,7 @@ export default function Login() {
             </div>
 
             {/* FOOTER SWITCH TO REGISTER & TERMS */}
-            <div className="mt-8 pt-4 border-t border-gray-100 dark:border-[#3D342D]/60 text-center">
+            <div className="mt-8 pt-4 border-t border-gray-100 dark:border-[#51463F]/70 text-center">
               <p className="text-xs text-gray-600 dark:text-gray-400 font-medium">
                 Belum punya akun di Selasar?{" "}
                 <Link
@@ -870,7 +871,7 @@ export default function Login() {
                   Daftar sekarang
                 </Link>
               </p>
-              <p className="text-[10px] text-gray-400 dark:text-gray-500 mt-2">
+              <p className="text-[11px] text-gray-400 dark:text-[#AFA59C] mt-2">
                 Ketentuan Layanan &bull; Kebijakan Privasi &bull; Selasar
                 Indonesia
               </p>
@@ -878,10 +879,10 @@ export default function Login() {
           </div>
 
           {/* RIGHT COLUMN: PINTEREST-STYLE QR CODE SCANNER */}
-          <div className="hidden md:flex md:w-[44%] border-l border-gray-100 dark:border-[#3D342D] bg-[#FAF8F5]/80 dark:bg-[#221D1A]/80 p-8 sm:p-10 flex-col items-center justify-center text-center relative overflow-hidden">
+          <div className="hidden md:flex md:w-[44%] border-l border-gray-100 dark:border-[#51463F] bg-[#FAF8F5]/80 dark:bg-[#302A26]/95 p-8 sm:p-10 flex-col items-center justify-center text-center relative overflow-hidden">
             <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-72 h-72 bg-[#8B6B4F]/5 dark:bg-[#C4A876]/5 rounded-full blur-3xl pointer-events-none" />
 
-            <div className="w-56 h-56 bg-white dark:bg-[#1A1614] rounded-3xl p-4 shadow-[0_15px_35px_-10px_rgba(89,74,66,0.18)] dark:shadow-[0_15px_35px_-10px_rgba(0,0,0,0.5)] border border-gray-200/80 dark:border-[#3D342D] flex items-center justify-center text-gray-400">
+            <div className="w-56 h-56 bg-white dark:bg-[#3A322D] rounded-3xl p-4 shadow-[0_15px_35px_-10px_rgba(89,74,66,0.18)] dark:shadow-[0_15px_35px_-10px_rgba(0,0,0,0.5)] border border-gray-200/80 dark:border-[#65584F] flex items-center justify-center text-[#BEB4AA]">
               <QrCode size={96} />
             </div>
 
@@ -909,12 +910,12 @@ export default function Login() {
           onClick={handleCloseResetModal}
         >
           <div
-            className="bg-white dark:bg-[#2A2521] border border-gray-200 dark:border-[#3D342D] w-full max-w-md max-h-[85vh] overflow-y-auto scrollbar-none rounded-[32px] p-7 sm:p-9 shadow-2xl relative transition-all"
+            className="bg-white dark:bg-[#24201D] border border-gray-200 dark:border-[#51463F] w-full max-w-md max-h-[85vh] overflow-y-auto scrollbar-none rounded-[32px] p-7 sm:p-9 shadow-2xl relative transition-all"
             onClick={(e) => e.stopPropagation()}
           >
             <button
               onClick={handleCloseResetModal}
-              className="absolute top-5 right-5 w-9 h-9 rounded-full border border-gray-200 dark:border-[#403732] bg-gray-50 dark:bg-white/5 text-gray-500 dark:text-gray-300 flex items-center justify-center hover:bg-gray-100 dark:hover:bg-white/10 transition-colors cursor-pointer"
+              className="absolute top-5 right-5 w-9 h-9 rounded-full border border-gray-200 dark:border-[#51463F] bg-gray-50 dark:bg-[#332C27] text-gray-500 dark:text-gray-300 flex items-center justify-center hover:bg-gray-100 dark:hover:bg-[#403732] transition-colors cursor-pointer"
               aria-label="Tutup"
             >
               <X size={18} />
@@ -961,7 +962,7 @@ export default function Login() {
                   value={resetEmail}
                   onChange={(e) => setResetEmail(e.target.value)}
                   placeholder="nama@email.com"
-                  className="w-full px-5 py-3.5 rounded-2xl bg-white dark:bg-[#1F1B18] text-gray-900 dark:text-[#F5F2EB] text-sm font-medium outline-none border-2 border-gray-200 dark:border-[#3D342D] focus:border-[#594A42] dark:focus:border-[#C4A876] transition-all placeholder-gray-400"
+                  className="w-full px-5 py-3.5 rounded-2xl bg-white dark:bg-[#1A1715] text-gray-900 dark:text-[#F5F2EB] text-sm font-medium outline-none border-2 border-gray-200 dark:border-[#51463F] focus:border-[#594A42] dark:focus:border-[#C4A876] transition-all placeholder-gray-400 dark:placeholder:text-[#AFA59C]"
                 />
               </div>
 
@@ -976,7 +977,7 @@ export default function Login() {
                 <button
                   type="submit"
                   disabled={isResetSending}
-                  className="w-1/2 py-3.5 rounded-full font-extrabold text-xs text-white bg-[#594A42] hover:bg-[#433731] transition-all shadow-md cursor-pointer disabled:opacity-50"
+                  className="w-1/2 py-3.5 rounded-full font-extrabold text-xs text-white bg-[#594A42] hover:bg-[#433731] dark:bg-[#8B6B4F] dark:hover:bg-[#A17C5D] transition-all shadow-md cursor-pointer disabled:opacity-50"
                 >
                   {isResetSending ? "Mengirim..." : "Kirim Tautan"}
                 </button>
@@ -994,7 +995,7 @@ export function SlideToVerify({ isVerified, onVerify, disabled }) {
   const [isDragging, setIsDragging] = useState(false);
   const trackRef = useRef(null);
 
-  const handleStart = (clientX) => {
+  const handleStart = () => {
     if (isVerified || disabled) return;
     setIsDragging(true);
   };
@@ -1052,13 +1053,13 @@ export function SlideToVerify({ isVerified, onVerify, disabled }) {
       className={`w-full h-12 rounded-2xl relative overflow-hidden select-none transition-colors duration-300 flex items-center ${
         isVerified
           ? "bg-emerald-50 dark:bg-emerald-950/40 border-2 border-emerald-500/70"
-          : "bg-gray-100 dark:bg-[#1F1B18] border-2 border-gray-200 dark:border-[#3D342D]"
+          : "bg-gray-100 dark:bg-[#1A1715] border-2 border-gray-200 dark:border-[#51463F]"
       }`}
     >
       {/* Dynamic Slide Background Color */}
       {!isVerified && (
         <div
-          className="absolute left-0 top-0 bottom-0 bg-[#594A42]/15 dark:bg-[#8B6B4F]/25 pointer-events-none transition-all duration-75"
+          className="absolute left-0 top-0 bottom-0 bg-[#594A42]/15 dark:bg-[#C4A876]/20 pointer-events-none transition-all duration-75"
           style={{ width: `${sliderPosition + 24}px` }}
         />
       )}
@@ -1080,12 +1081,12 @@ export function SlideToVerify({ isVerified, onVerify, disabled }) {
       {/* Slider Thumb Handle */}
       {!isVerified && (
         <div
-          onMouseDown={(e) => handleStart(e.clientX)}
+          onMouseDown={handleStart}
           onTouchStart={(e) =>
-            e.touches && e.touches[0] && handleStart(e.touches[0].clientX)
+            e.touches && e.touches[0] && handleStart()
           }
           style={{ transform: `translateX(${sliderPosition}px)` }}
-          className={`absolute left-1 top-1 bottom-1 w-10 bg-[#594A42] hover:bg-[#433731] text-white rounded-xl flex items-center justify-center cursor-grab active:cursor-grabbing shadow-md transition-shadow z-10 active:scale-95 ${
+          className={`absolute left-1 top-1 bottom-1 w-10 bg-[#594A42] hover:bg-[#433731] dark:bg-[#C4A876] dark:hover:bg-[#D9B382] dark:text-[#1F1B18] text-white rounded-xl flex items-center justify-center cursor-grab active:cursor-grabbing shadow-md transition-shadow z-10 active:scale-95 ${
             disabled ? "opacity-50 cursor-not-allowed" : ""
           }`}
           title="Geser ke kanan untuk verifikasi"

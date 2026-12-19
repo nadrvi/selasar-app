@@ -1,0 +1,24 @@
+{
+  "name": "Selasar - Temukan Tempat Nugas yang Pas",
+  "short_name": "Selasar",
+  "description": "Temukan tempat nugas yang sesuai kebutuhanmu bersama Selasar.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#EBE7DF",
+  "theme_color": "#EBE7DF",
+  "icons": [
+    {
+      "src": "/selasar-icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/selasar-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

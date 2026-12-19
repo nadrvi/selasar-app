@@ -1,3 +1,4 @@
+/* eslint-disable react-hooks/set-state-in-effect */
 import { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import {
@@ -25,58 +26,13 @@ import {
   toggleBookmarkAPI,
   fetchUserProfile,
   updateUserProfile,
+  getPresignedUploadUrl,
 } from "../services/api";
 
 const FALLBACK_PLACE_IMG =
   "https://images.unsplash.com/photo-1554118811-1e0d58224f24?auto=format&fit=crop&w=800&q=80";
 
-const MAX_AVATAR_FILE_SIZE = 10 * 1024 * 1024;
-
-const createAvatarDataUrl = (file) =>
-  new Promise((resolve, reject) => {
-    const image = new Image();
-    const imageUrl = URL.createObjectURL(file);
-    const releaseImageUrl = () => URL.revokeObjectURL(imageUrl);
-
-    image.onload = () => {
-      releaseImageUrl();
-      if (!image.naturalWidth || !image.naturalHeight) {
-        reject(new Error("File foto tidak valid."));
-        return;
-      }
-
-      const maxDimension = 512;
-      const scale = Math.min(
-        1,
-        maxDimension / Math.max(image.naturalWidth, image.naturalHeight),
-      );
-      const canvas = document.createElement("canvas");
-      canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
-      canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
-
-      const context = canvas.getContext("2d");
-      if (!context) {
-        reject(new Error("Foto tidak dapat diproses di browser ini."));
-        return;
-      }
-
-      context.fillStyle = "#fff";
-      context.fillRect(0, 0, canvas.width, canvas.height);
-      context.drawImage(image, 0, 0, canvas.width, canvas.height);
-
-      try {
-        resolve(canvas.toDataURL("image/jpeg", 0.82));
-      } catch {
-        reject(new Error("Foto tidak dapat diproses."));
-      }
-    };
-
-    image.onerror = () => {
-      releaseImageUrl();
-      reject(new Error("File foto tidak dapat dibaca."));
-    };
-    image.src = imageUrl;
-  });
+const MAX_AVATAR_FILE_SIZE = 5 * 1024 * 1024;
 
 const preferenceIcons = {
   colokan: <FaPlug size={18} />,
@@ -209,7 +165,7 @@ export default function Profile() {
       return;
     }
     if (file.size > MAX_AVATAR_FILE_SIZE) {
-      setAvatarError("Ukuran foto maksimal 10 MB.");
+      setAvatarError("Ukuran foto maksimal 5 MB.");
       input.value = "";
       return;
     }
@@ -217,7 +173,26 @@ export default function Profile() {
     const previousAvatar = avatar;
     setIsSavingAvatar(true);
     try {
-      const avatarDataUrl = await createAvatarDataUrl(file);
+      const extension = file.name.split(".").pop()?.toLowerCase();
+      if (!["jpg", "jpeg", "png", "webp", "gif"].includes(extension)) {
+        throw new Error("Format foto harus JPG, PNG, WEBP, atau GIF.");
+      }
+      const presigned = await getPresignedUploadUrl(file.name, file.type, "avatars");
+      if (!presigned?.success || !presigned.data?.uploadUrl) {
+        throw new Error(presigned?.message || "Neon S3 Storage belum dikonfigurasi.");
+      }
+      const formData = new FormData();
+      Object.entries(presigned.data.fields || {}).forEach(([key, value]) => {
+        formData.append(key, String(value));
+      });
+      formData.append("file", file);
+      const uploadResponse = await fetch(presigned.data.uploadUrl, {
+        method: "POST",
+        body: formData,
+      });
+      if (!uploadResponse.ok) {
+        throw new Error("Unggah foto ke S3 gagal. Coba lagi.");
+      }
       const storedUser = JSON.parse(localStorage.getItem("selasarUser") || "{}");
       const userIdentifier = storedUser.id || storedUser.uid || storedUser.email;
       if (!userIdentifier) {
@@ -225,7 +200,7 @@ export default function Profile() {
       }
 
       const response = await updateUserProfile(userIdentifier, {
-        avatar_url: avatarDataUrl,
+        avatar_url: presigned.data.fileUrl,
       });
       if (!response?.success || !response.data?.avatar_url) {
         throw new Error(response?.message || "Foto profil gagal disimpan.");
@@ -275,7 +250,6 @@ export default function Profile() {
 
   useEffect(() => {
     const storedPrefs = JSON.parse(localStorage.getItem("selasarPreferences"));
-    // eslint-disable-next-line react-hooks/set-state-in-effect
     if (storedPrefs) setPreferences(storedPrefs);
   }, []);
 

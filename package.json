@@ -1,7 +1,7 @@
 {
   "name": "selasar",
   "private": true,
-  "version": "0.0.0",
+  "version": "1.4.0",
   "type": "module",
   "workspaces": [
     "backend"
@@ -29,13 +29,7 @@
     "wrangler": "^4.166.0"
   },
   "dependencies": {
-    "@aws-sdk/client-s3": "^3.1170.0",
-    "@aws-sdk/lib-storage": "^3.1170.0",
-    "@aws-sdk/s3-presigned-post": "^3.1170.0",
-    "@aws-sdk/s3-request-presigner": "^3.1170.0",
     "@tailwindcss/vite": "^4.3.0",
-    "dotenv": "^18.0.10",
-    "files-sdk": "^3.2.0",
     "firebase": "^12.16.0",
     "leaflet": "^1.9.4",
     "lucide-react": "^1.21.0",

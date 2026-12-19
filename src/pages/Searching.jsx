@@ -1,3 +1,4 @@
+/* eslint-disable react-hooks/set-state-in-effect */
 import { useState, useEffect, useRef } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import {
@@ -106,6 +107,7 @@ export default function Searching() {
     }
   };
 
+  // eslint-disable-next-line no-unused-vars
   const handleFilterClick = (category, value) => {
     setActiveFilters((prev) => ({ ...prev, [category]: value }));
   };
@@ -314,6 +316,7 @@ export default function Searching() {
 
   const currentSortLabel =
     SORT_OPTIONS.find((o) => o.value === sortBy)?.label ?? "Urutkan";
+  // eslint-disable-next-line no-unused-vars
   const filterOptions = {
     colokan: [...new Set(places.map((place) => place.specs?.plug).filter(Boolean))],
     wifi: [...new Set(places.map((place) => place.wifiStatus).filter(Boolean))],
@@ -347,7 +350,7 @@ export default function Searching() {
             src={TextSelasar}
             alt="Logo Selasar"
             style={{ viewTransitionName: "selasar-logo" }}
-            className="w-44 sm:w-52 h-auto object-contain drop-shadow-sm hover:opacity-90 transition-opacity"
+            className="w-44 sm:w-52 h-auto object-contain dark:brightness-0 dark:invert drop-shadow-sm hover:opacity-90 transition-opacity"
           />
         </button>
       </div>

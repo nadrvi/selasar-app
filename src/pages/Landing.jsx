@@ -4,6 +4,7 @@ import { useTheme } from "../context/ThemeContext";
 import textLogo from "../assets/text-logo.png";
 import Daun from "../assets/Daun.png";
 import DaunBawah from "../assets/Daun_half.png";
+import CinematicFooter from "../components/CinematicFooter";
 import { fetchPlaces } from "../services/api";
 import {
   FaPlug,
@@ -322,7 +323,7 @@ export default function Landing() {
               <img
                 src={textLogo}
                 alt="Selasar"
-                className={`w-auto object-contain transition-all duration-500 ${
+                className={`w-auto object-contain dark:brightness-0 dark:invert transition-all duration-500 ${
                   scrolled ? "h-8" : "h-10"
                 }`}
               />
@@ -465,7 +466,7 @@ export default function Landing() {
         </header>
       </div>
 
-      <main className="relative z-10 pt-1">
+      <main className="relative z-10 mb-[520px] rounded-b-[2rem] border-b border-white/10 bg-[#EBE7DF] pt-1 shadow-[0_24px_60px_rgba(31,27,24,0.18)] sm:mb-[420px] sm:rounded-b-[3rem] dark:bg-[#1F1B18]">
         {/* HERO SECTION */}
         <section className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 sm:pt-16 pb-20 grid md:grid-cols-2 gap-8 md:gap-12 items-center">
           <RevealOnScroll>
@@ -1080,66 +1081,7 @@ export default function Landing() {
         </section>
       </main>
 
-      {/* FOOTER */}
-      <footer className="relative z-10 bg-white/50 dark:bg-[#1F1B18]/50 border-t border-gray-200 dark:border-[#3D342D] mt-10">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12 flex flex-col sm:flex-row items-center justify-between gap-6">
-          <div className="flex flex-col items-center sm:items-start gap-2">
-            <button
-              type="button"
-              onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-              aria-label="Kembali ke atas"
-              className="rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8B6B4F] focus-visible:ring-offset-2"
-            >
-              <img
-                src={textLogo}
-                alt="Selasar"
-                className="h-8 w-auto object-contain transition-transform hover:scale-105"
-              />
-            </button>
-            <p className="text-xs text-gray-500 font-semibold">
-              Tempat nyaman, ide berkembang.
-            </p>
-          </div>
-          <p className="text-xs text-gray-400 font-medium">
-            © {new Date().getFullYear()} Selasar. Hak cipta dilindungi.
-          </p>
-          <nav
-            aria-label="Navigasi footer"
-            className="flex flex-wrap items-center justify-center gap-x-5 gap-y-3 text-sm font-bold text-[#8B6B4F] dark:text-[#C4A876]"
-          >
-            {["Fitur", "Cara Kerja", "Spot Populer", "Komunitas", "FAQ"].map(
-              (item) => (
-                <button
-                  key={item}
-                  onClick={() =>
-                    scrollTo(
-                      item
-                        .toLowerCase()
-                        .replace(/\s+/g, "-")
-                        .replace("spot-populer", "spot"),
-                    )
-                  }
-                  className="rounded-sm transition-colors hover:text-[#594A42] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8B6B4F] focus-visible:ring-offset-2 dark:hover:text-[#F5F2EB]"
-                >
-                  {item}
-                </button>
-              ),
-            )}
-            <a
-              href="mailto:partner@selasar.app?subject=Kemitraan%20Spot%20Selasar"
-              className="rounded-sm transition-colors hover:text-[#594A42] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8B6B4F] focus-visible:ring-offset-2 dark:hover:text-[#F5F2EB]"
-            >
-              Kemitraan
-            </a>
-            <Link
-              to="/register"
-              className="rounded-sm transition-colors hover:text-[#594A42] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8B6B4F] focus-visible:ring-offset-2 dark:hover:text-[#F5F2EB]"
-            >
-              Daftar
-            </Link>
-          </nav>
-        </div>
-      </footer>
+      <CinematicFooter onNavigate={scrollTo} />
     </div>
   );
 }

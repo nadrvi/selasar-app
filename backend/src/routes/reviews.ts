@@ -50,15 +50,24 @@ reviewsRouter.get('/place/:placeId', async (c) => {
         ) AS images,
         COALESCE(
           json_agg(
-            DISTINCT jsonb_build_object('id', rep.id, 'body', rep.body, 'created_at', rep.created_at)
+            DISTINCT jsonb_build_object(
+              'id', rep.id,
+              'user_id', rep.user_id,
+              'display_name', ru.display_name,
+              'username', ru.username,
+              'avatar_url', ru.avatar_url,
+              'body', rep.body,
+              'created_at', rep.created_at
+            )
           ) FILTER (WHERE rep.id IS NOT NULL), '[]'
         ) AS replies
       FROM reviews r
       JOIN users u ON u.id = r.user_id
       LEFT JOIN review_images ri ON ri.review_id = r.id
       LEFT JOIN review_replies rep ON rep.review_id = r.id
+      LEFT JOIN users ru ON ru.id = rep.user_id
       WHERE r.place_id = $1 AND r.status = 'active'
-      GROUP BY r.id, u.id
+      GROUP BY r.id, u.id, ru.id
       ORDER BY ${order}
       LIMIT $2 OFFSET $3
     `;

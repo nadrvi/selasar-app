@@ -5,6 +5,7 @@ import { HTTPException } from "hono/http-exception";
 import { secureHeaders } from "hono/secure-headers";
 import { randomUUID } from "node:crypto";
 import process from "node:process";
+import { isS3Configured } from "./config/s3.ts";
 
 import * as db from "./config/db.ts";
 import { logServerError } from "./utils/errors.ts";
@@ -149,7 +150,7 @@ app.get("/", (c) => {
     status: "online",
     service: "Selasar REST API",
     framework: "Hono.js",
-    version: "1.3.0",
+    version: "1.4.0",
     timestamp: new Date().toISOString(),
   });
 });
@@ -172,12 +173,7 @@ app.get("/ready", async (c) => {
     ready = false;
   }
 
-  checks.storage =
-    process.env.S3_BUCKET_NAME &&
-    process.env.AWS_ACCESS_KEY_ID &&
-    process.env.AWS_SECRET_ACCESS_KEY
-      ? "up"
-      : "disabled";
+  checks.storage = isS3Configured ? "up" : "disabled";
 
   return c.json({
     success: ready,
@@ -215,7 +211,7 @@ app.get("/api/health", (c) => {
     status: "online",
     service: "Selasar REST API",
     framework: "Hono.js",
-    version: "1.3.0",
+    version: "1.4.0",
     timestamp: new Date().toISOString(),
   });
 });

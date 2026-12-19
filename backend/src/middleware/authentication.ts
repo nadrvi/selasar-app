@@ -129,7 +129,38 @@ export function createAuthenticationMiddleware(
     const requiresAuthentication =
       ['POST', 'PUT', 'PATCH', 'DELETE'].includes(method) ||
       Boolean(privateReadMatch);
-    if (!requiresAuthentication) return next();
+    if (!requiresAuthentication) {
+      if (
+        method === 'GET' &&
+        /^\/api\/reviews\/place\/[^/]+$/.test(path)
+      ) {
+        const authorization = c.req.header('Authorization');
+        const match = authorization?.match(/^Bearer ([^\s]+)$/i);
+        const claims = match ? verifyAuthToken(match[1]) : null;
+        if (claims) {
+          try {
+            const userRes = await query(
+              `SELECT u.id, u.firebase_uid, u.username, u.role, u.is_banned
+               FROM users u
+               JOIN auth_sessions s ON s.user_id = u.id
+               WHERE u.id = $1
+                 AND s.jti = $2
+                 AND s.revoked_at IS NULL
+                 AND s.expires_at > NOW()`,
+              [claims.sub, claims.jti],
+            );
+            const user = userRes.rows[0] as PoolUser | undefined;
+            if (user && !user.is_banned) {
+              c.set('authUser', user);
+              c.set('authClaims', claims);
+            }
+          } catch {
+            // Optional authentication must never turn a public review request into 401/500.
+          }
+        }
+      }
+      return next();
+    }
 
     const authorization = c.req.header('Authorization');
     const match = authorization?.match(/^Bearer ([^\s]+)$/i);

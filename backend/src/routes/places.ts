@@ -5,6 +5,8 @@ import { logServerError } from '../utils/errors.ts';
 export const placesRouter = new Hono();
 
 export const DEFAULT_PLACE_IMAGE = 'https://images.unsplash.com/photo-1554118811-1e0d58224f24?auto=format&fit=crop&w=800&q=80';
+const PLACE_CATEGORIES = new Set(['Cafe', 'Coworking', 'Perpustakaan', 'Alam', 'Restoran', 'Hotel']);
+const PLACE_MOODS = new Set(['Fokus', 'Santai', 'Deadline mode', 'Healing', 'Meeting', 'Brainstorming']);
 
 /**
  * Format database row to be 100% compatible with Selasar React Frontend
@@ -76,6 +78,12 @@ placesRouter.get('/', async (c) => {
     if (q && q.length > 120) {
       return c.json({ success: false, message: 'Kata pencarian terlalu panjang.' }, 400);
     }
+    if (category && !PLACE_CATEGORIES.has(category)) {
+      return c.json({ success: false, message: 'Kategori tempat tidak valid.' }, 400);
+    }
+    if (mood && !PLACE_MOODS.has(mood)) {
+      return c.json({ success: false, message: 'Mood tempat tidak valid.' }, 400);
+    }
 
     let sql = `
       SELECT 
@@ -83,20 +91,19 @@ placesRouter.get('/', async (c) => {
         c.name AS city,
         c.province,
         COALESCE(
-          json_agg(
-            DISTINCT jsonb_build_object('id', pi.id, 'url', pi.url, 'is_primary', pi.is_primary, 'caption', pi.caption)
-          ) FILTER (WHERE pi.id IS NOT NULL), '[]'
+          (SELECT json_agg(jsonb_build_object('id', pi.id, 'url', pi.url, 'is_primary', pi.is_primary, 'caption', pi.caption)
+           ORDER BY pi.is_primary DESC, pi.sort_order ASC)
+           FROM place_images pi WHERE pi.place_id = p.id),
+          '[]'::json
         ) AS images,
         COALESCE(
-          json_agg(
-            DISTINCT jsonb_build_object('id', t.id, 'name', t.name, 'color', t.color_hex)
-          ) FILTER (WHERE t.id IS NOT NULL), '[]'
-        ) AS tags
+          (SELECT json_agg(jsonb_build_object('id', t.id, 'name', t.name, 'color', t.color_hex))
+           FROM place_tags pt JOIN tags t ON t.id = pt.tag_id WHERE pt.place_id = p.id),
+          '[]'::json
+        ) AS tags,
+        COUNT(*) OVER() AS __total
       FROM places p
       LEFT JOIN cities c ON c.id = p.city_id
-      LEFT JOIN place_images pi ON pi.place_id = p.id
-      LEFT JOIN place_tags pt ON pt.place_id = p.id
-      LEFT JOIN tags t ON t.id = pt.tag_id
       WHERE p.is_active = TRUE
     `;
 
@@ -109,12 +116,12 @@ placesRouter.get('/', async (c) => {
 
     if (category) {
       params.push(category);
-      sql += ` AND p.category = $${params.length}::place_category`;
+      sql += ` AND p.category = $${params.length}`;
     }
 
     if (mood) {
       params.push(mood);
-      sql += ` AND p.mood = $${params.length}::mood_type`;
+      sql += ` AND p.mood = $${params.length}`;
     }
 
     if (q?.trim()) {
@@ -147,7 +154,7 @@ placesRouter.get('/', async (c) => {
 
     return c.json({
       success: true,
-      total: places.length,
+      total: result.rows.length ? Number(result.rows[0].__total) : 0,
       data: places,
     });
   } catch (err) {
@@ -160,7 +167,7 @@ placesRouter.get('/', async (c) => {
 placesRouter.get('/popular', async (c) => {
   try {
     const result = await query('SELECT * FROM v_popular_places LIMIT 10');
-    return c.json({ success: true, data: result.rows });
+    return c.json({ success: true, data: result.rows.map(formatPlaceForClient) });
   } catch (err) {
     logServerError('places.popular.error', err);
     return c.json({ success: false, message: 'Gagal memuat tempat populer.' }, 500);
@@ -171,7 +178,14 @@ placesRouter.get('/popular', async (c) => {
 placesRouter.get('/:id', async (c) => {
   try {
     const id = c.req.param('id');
-    const isNum = !isNaN(Number(id));
+    const numericLike = /^[+-]?(?:\d+\.?\d*|\d*\.\d+)(?:[eE][+-]?\d+)?$/;
+    if (numericLike.test(id) && !/^\d+$/.test(id)) {
+      return c.json({ success: false, message: 'ID tempat tidak valid.' }, 400);
+    }
+    const isNum = /^\d+$/.test(id);
+    if (isNum && (!Number.isSafeInteger(Number(id)) || Number(id) < 1)) {
+      return c.json({ success: false, message: 'ID tempat tidak valid.' }, 400);
+    }
 
     const sql = `
       SELECT 

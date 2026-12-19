@@ -735,7 +735,7 @@ export default function Settings() {
           <p
             className={`text-xs ${theme.textSecondary} font-medium opacity-70 transition-colors duration-500`}
           >
-            Selasar App v1.0.0
+            Selasar App v1.4.0
           </p>
         </div>
       </main>
@@ -903,7 +903,7 @@ export default function Settings() {
         <div className="flex flex-col items-center text-center gap-3">
             <img src={logoSelasar} alt="Selasar Logo" className="size-30 logo-pop"/>
           <div>
-            <p className={`text-xs ${theme.textSecondary}`}>Versi 1.0.0</p>
+            <p className={`text-xs ${theme.textSecondary}`}>Versi 1.4.0</p>
           </div>
           <p
             className={`text-sm ${theme.textSecondary} leading-relaxed max-w-xs`}

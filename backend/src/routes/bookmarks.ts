@@ -127,8 +127,9 @@ bookmarksRouter.get('/:uid', async (c) => {
 bookmarksRouter.post('/toggle', toggleBookmark);
 
 bookmarksRouter.put('/:placeId', async (c) => {
-  const placeId = Number(c.req.param('placeId'));
-  if (!Number.isSafeInteger(placeId) || placeId < 1) {
+  const placeIdParam = c.req.param('placeId');
+  const placeId = Number(placeIdParam);
+  if (!/^\d+$/.test(placeIdParam) || !Number.isSafeInteger(placeId) || placeId < 1) {
     return c.json({ success: false, message: 'placeId tidak valid.' }, 400);
   }
   const user = c.get('authUser');
@@ -144,13 +145,20 @@ bookmarksRouter.put('/:placeId', async (c) => {
         VALUES ($1, $2, $3)
         ON CONFLICT (user_id, place_id) DO UPDATE SET note = EXCLUDED.note
       `, [user.id, placeId, note]);
+      await tx(`
+        INSERT INTO user_badges (user_id, badge_id)
+        SELECT $1, id FROM badges
+        WHERE code = 'bookworm'
+          AND (SELECT COUNT(*) FROM bookmarks WHERE user_id = $1) >= 10
+        ON CONFLICT (user_id, badge_id) DO NOTHING
+      `, [user.id]);
       const count = await tx('SELECT total_bookmarks FROM places WHERE id = $1', [placeId]);
       return { totalBookmarks: count.rows[0]?.total_bookmarks || 0 };
     });
     if (outcome.notFound) {
       return c.json({ success: false, message: 'Spot nugas tidak ditemukan.' }, 404);
     }
-    c.header('Location', `/api/bookmarks/me/${placeId}`);
+    c.header('Location', `/api/bookmarks/${user.id}`);
     return c.json({ success: true, bookmarked: true, total_bookmarks: outcome.totalBookmarks });
   } catch (err) {
     logServerError('bookmarks.create.error', err);
@@ -159,15 +167,15 @@ bookmarksRouter.put('/:placeId', async (c) => {
 });
 
 bookmarksRouter.delete('/:placeId', async (c) => {
-  const placeId = Number(c.req.param('placeId'));
-  if (!Number.isSafeInteger(placeId) || placeId < 1) {
+  const placeIdParam = c.req.param('placeId');
+  const placeId = Number(placeIdParam);
+  if (!/^\d+$/.test(placeIdParam) || !Number.isSafeInteger(placeId) || placeId < 1) {
     return c.json({ success: false, message: 'placeId tidak valid.' }, 400);
   }
   const user = c.get('authUser');
   try {
     await withTransaction(async (tx) => {
       await tx('DELETE FROM bookmarks WHERE user_id = $1 AND place_id = $2', [user.id, placeId]);
-      await tx('SELECT id FROM places WHERE id = $1', [placeId]);
     });
     return c.body(null, 204);
   } catch (err) {
@@ -183,7 +191,11 @@ bookmarksRouter.delete('/:placeId', async (c) => {
 bookmarksRouter.get('/:uid/check/:placeId', async (c) => {
   try {
     const uid = c.req.param('uid');
-    const placeId = Number(c.req.param('placeId'));
+    const placeIdParam = c.req.param('placeId');
+    const placeId = Number(placeIdParam);
+    if (!/^\d+$/.test(placeIdParam) || !Number.isSafeInteger(placeId) || placeId < 1) {
+      return c.json({ success: false, message: 'placeId tidak valid.' }, 400);
+    }
 
     const user = await resolveUser(uid);
     if (!user) return c.json({ success: true, bookmarked: false });

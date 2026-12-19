@@ -84,7 +84,7 @@ export const uploadFileBuffer = async (key: string, buffer: Buffer | Uint8Array 
   });
 
   await s3Client.send(command);
-  return `${process.env.AWS_ENDPOINT_URL_S3}/${BUCKET_NAME}/${key}`;
+  return `${endpoint.replace(/\/+$/, '')}/${BUCKET_NAME}/${key}`;
 };
 
 /**
