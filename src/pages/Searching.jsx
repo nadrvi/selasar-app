@@ -25,6 +25,9 @@ import {
   toggleFavorite as toggleFavoriteStore,
   getFavorites as getStoredFavorites,
 } from "../utils/activityStore";
+import { runViewTransition } from "../utils/viewTransition";
+import { safePlaceText } from "../utils/placeText";
+import { openCardBack, closeCardBack } from "../utils/flipCard";
 import {
   fetchPlaces,
   toggleBookmarkAPI,
@@ -170,7 +173,11 @@ export default function Searching() {
       }).catch(() => {});
     }
 
-    setSelectedPlace(place);
+    runViewTransition(() => setSelectedPlace(place));
+  };
+
+  const closePlaceModal = () => {
+    runViewTransition(() => setSelectedPlace(null));
   };
 
   const handleCheckinToggle = async () => {
@@ -537,109 +544,36 @@ export default function Searching() {
               <div
                 key={place.id}
                 onClick={() => handleSelectPlace(place)}
-                className="bg-white dark:bg-[#2A2521] rounded-[1.5rem] overflow-hidden shadow-sm border border-gray-100 dark:border-[#3D342D] mb-5 flex flex-col sm:flex-row relative group hover:shadow-md transition-shadow cursor-pointer"
+                onPointerEnter={openCardBack}
+                onPointerLeave={closeCardBack}
+                onMouseEnter={openCardBack}
+                onMouseLeave={closeCardBack}
+                style={{ viewTransitionName: `place-card-${place.id}` }}
+                className="place-card-flip place-card-flip-search mb-5 cursor-pointer rounded-[1.5rem]"
               >
-                <div className="sm:w-[35%] h-48 sm:h-auto overflow-hidden">
-                  <img
-                    src={place.image || ""}
-                    alt={place.name}
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
-                  />
-                </div>
-                <div className="p-5 flex-1 flex flex-col justify-between">
-                  <div>
-                    <div className="flex justify-between items-start mb-1">
-                      <h3 className="font-extrabold text-xl text-[#4A3B38] dark:text-[#F5F2EB] group-hover:text-[#6B554F] dark:group-hover:text-[#C4A876] transition-colors">
-                        {place.name}
-                      </h3>
-                      <span className="text-[10px] bg-white dark:bg-[#332C27] border border-[#cbbdb0] dark:border-[#4a4038] text-[#4A3B38] dark:text-[#F5F2EB] px-3 py-1 rounded-full font-bold shadow-sm">
-                        {place.category}
-                      </span>
+                <div className="place-card-flip-inner">
+                  <div className="place-card-flip-front flex flex-col overflow-hidden rounded-[1.5rem] border border-gray-100 bg-white shadow-sm sm:flex-row dark:border-[#3D342D] dark:bg-[#2A2521]">
+                    <div className="h-48 overflow-hidden sm:h-auto sm:w-[35%]">
+                      <img src={place.image || ""} alt={place.name} className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" />
                     </div>
-                    <p className="text-xs text-gray-500 dark:text-gray-400 flex items-center gap-1 mb-2 font-medium">
-                      <FaMapMarkerAlt size={11} className="text-[#6B554F] dark:text-[#C4A876]" />
-                      {place.address}
-                    </p>
-                    <p className="text-[11px] font-semibold text-[#6B554F] dark:text-[#C4A876] flex items-center gap-3 mb-3">
-                      <span className="flex items-center gap-1">
-                        <FaStar size={10} className="text-yellow-500" />
-                        {place.avg_rating ?? "Belum ada"}
-                      </span>
-                      <span>
-                        {place.price_min === 0
-                          ? "Gratis"
-                          : place.price_min == null
-                            ? "Harga belum tersedia"
-                            : `Rp${place.price_min.toLocaleString("id-ID")}`}
-                      </span>
-                    </p>
-                  </div>
-                  <div className="flex items-center justify-between mb-4 pr-2">
-                    <div className="flex gap-4 sm:gap-8">
+                    <div className="flex flex-1 flex-col justify-center p-5">
                       <div>
-                        <p className="font-bold text-xs text-[#4A3B38] dark:text-[#F5F2EB] flex items-center gap-1.5 mb-0.5">
-                          Colokan{" "}
-                          <FaPlug size={12} className="text-[#6B554F] dark:text-[#C4A876]" />
-                        </p>
-                        <p className="text-xs text-gray-500 dark:text-gray-400 font-medium">
-                          {place.colokanProbability || "Belum ada data"}
-                        </p>
-                      </div>
-                      <div>
-                        <p className="font-bold text-xs text-[#4A3B38] dark:text-[#F5F2EB] flex items-center gap-1.5 mb-0.5">
-                          WiFi <FaWifi size={12} className="text-[#6B554F] dark:text-[#C4A876]" />
-                        </p>
-                        <p className="text-xs text-gray-500 dark:text-gray-400 font-medium">
-                          {place.wifiStatus || "Belum ada data"}
-                        </p>
-                      </div>
-                      <div>
-                        <p className="font-bold text-xs text-[#4A3B38] dark:text-[#F5F2EB] flex items-center gap-1.5 mb-0.5">
-                          <FaUsers size={12} className="text-[#6B554F] dark:text-[#C4A876]" />{" "}
-                          {place.noiseLevel || "Belum ada data"}
-                        </p>
-                        <p className="text-xs text-gray-500 dark:text-gray-400 font-medium">
-                          Cocok
-                        </p>
+                        <div className="mb-1 flex items-start justify-between gap-2">
+                          <h3 className="text-xl font-extrabold text-[#4A3B38] dark:text-[#F5F2EB]">{place.name}</h3>
+                          <span className="shrink-0 rounded-full border border-[#cbbdb0] bg-white px-3 py-1 text-[10px] font-bold text-[#4A3B38] dark:border-[#4a4038] dark:bg-[#332C27] dark:text-[#F5F2EB]">{place.category}</span>
+                        </div>
+                        <p className="flex items-center gap-1 text-xs font-medium text-gray-500 dark:text-gray-400"><FaMapMarkerAlt size={11} />{place.address}</p>
                       </div>
                     </div>
-                    <button
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        toggleSave(place.id);
-                      }}
-                      aria-label={
-                        savedPlaces.includes(place.id)
-                          ? "Hapus dari favorit"
-                          : "Simpan ke favorit"
-                      }
-                      title={
-                        savedPlaces.includes(place.id)
-                          ? "Hapus dari favorit"
-                          : "Simpan ke favorit"
-                      }
-                      className={`w-11 h-11 shrink-0 ml-2 rounded-xl flex items-center justify-center transition-all duration-300 active:scale-95 focus-visible:ring-2 focus-visible:ring-[#8B6B4F] ${
-                        savedPlaces.includes(place.id)
-                          ? "bg-[#594A42] text-white shadow-sm"
-                          : "bg-[#F3EFEA] dark:bg-[#332C27] text-[#594A42] dark:text-[#C4A876] hover:bg-[#EBE7DF] dark:hover:bg-[#40362F]"
-                      }`}
-                    >
-                      {savedPlaces.includes(place.id) ? (
-                        <FaBookmark size={20} />
-                      ) : (
-                        <FaRegBookmark size={20} />
-                      )}
-                    </button>
                   </div>
-                  <div className="flex justify-between items-end border-t border-gray-100 dark:border-[#3D342D] pt-3 mt-1">
-                    <p className="font-bold text-sm text-[#4A3B38] dark:text-[#F5F2EB]">
-                      Cocok untuk:{" "}
-                      <span className="font-medium text-gray-600 dark:text-gray-400">
-                        {place.mood || "Belum ada data"}
-                      </span>
-                    </p>
-                    <div className="bg-[#F3EFEA] dark:bg-[#332C27] px-3 py-1.5 rounded-lg text-xs font-bold text-[#4A3B38] dark:text-[#F5F2EB] shadow-sm">
-                      {place.match == null ? "Match belum tersedia" : `${place.match}% match`}
+                  <div className="place-card-flip-back rounded-[1.5rem] border border-[#D9B382]/60 bg-[#594A42] p-5 text-white">
+                    <p className="text-[10px] font-extrabold uppercase tracking-[0.18em] text-[#E8C79F]">Ringkasan Spot</p>
+                    <h3 className="mt-3 text-2xl font-extrabold">{safePlaceText(place.name, "Nama tempat belum tersedia")}</h3>
+                    <p className="mt-3 line-clamp-4 text-sm leading-relaxed text-[#F5F2EB]/85">{safePlaceText(place.description, "Tempat nyaman untuk nugas, berdiskusi, dan menyelesaikan pekerjaan.")}</p>
+                    <div className="mt-auto grid grid-cols-2 gap-2 pt-5 text-xs font-bold">
+                      <div className="rounded-xl bg-white/10 px-3 py-3">🔌 {safePlaceText(place.colokanProbability, "Data belum tersedia")}</div>
+                      <div className="rounded-xl bg-white/10 px-3 py-3">📶 {safePlaceText(place.wifiStatus, "WiFi belum tersedia")}</div>
+                      <div className="col-span-2 rounded-xl bg-white/10 px-3 py-3">🔊 {safePlaceText(place.noiseLevel, "Suasana belum tersedia")}</div>
                     </div>
                   </div>
                 </div>
@@ -679,15 +613,16 @@ export default function Searching() {
       {/* MODAL POP-UP */}
       {selectedPlace && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#445234]/40 backdrop-blur-sm transition-all duration-300 px-4"
-          onClick={() => setSelectedPlace(null)}
+          className="place-modal-backdrop fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-[#445234]/40 backdrop-blur-sm px-0 sm:px-4"
+          onClick={closePlaceModal}
         >
           <div
-            className="bg-white dark:bg-[#2A2521] rounded-3xl shadow-2xl overflow-hidden flex flex-col md:flex-row w-full max-w-4xl transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] scale-100 opacity-100 animate-in zoom-in-95 relative"
+            style={{ viewTransitionName: `place-card-${selectedPlace.id}` }}
+            className="place-modal-card bg-white dark:bg-[#2A2521] rounded-t-3xl sm:rounded-3xl shadow-2xl overflow-hidden flex flex-col md:flex-row w-full max-w-4xl max-h-[92vh] relative"
             onClick={(e) => e.stopPropagation()}
           >
             <button
-              onClick={() => setSelectedPlace(null)}
+              onClick={closePlaceModal}
               className="absolute top-4 right-4 z-10 w-10 h-10 bg-white/80 dark:bg-black/40 backdrop-blur-md rounded-full flex items-center justify-center text-gray-600 dark:text-gray-300 hover:bg-[#EFE7E2] dark:hover:bg-[#3D342D] hover:text-[#8B6B4F] dark:hover:text-[#C4A876] hover:rotate-180 transition-transform duration-500 shadow-sm"
             >
               <FaTimes size={18} />
@@ -697,7 +632,7 @@ export default function Searching() {
               <img
                 src={selectedPlace.image || ""}
                 alt={selectedPlace.name}
-                className="w-full h-full object-cover"
+                className="place-modal-image w-full h-full object-cover"
               />
             </div>
 

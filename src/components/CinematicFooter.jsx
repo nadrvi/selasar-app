@@ -18,7 +18,7 @@ const NAV_ITEMS = [
 export default function CinematicFooter({ onNavigate }) {
   return (
     <footer
-      className="fixed inset-x-0 bottom-0 z-0 h-[520px] overflow-hidden bg-[#1F1B18] text-white sm:h-[420px]"
+      className="fixed inset-x-0 bottom-0 z-0 h-[620px] overflow-hidden bg-[#1F1B18] text-white sm:h-[420px]"
       aria-label="Footer Selasar"
     >
       <div
@@ -34,8 +34,8 @@ export default function CinematicFooter({ onNavigate }) {
         aria-hidden="true"
       />
 
-      <div className="relative mx-auto flex h-full max-w-6xl flex-col px-5 py-8 sm:px-8 sm:py-10 lg:px-8">
-        <div className="grid flex-1 items-start gap-8 md:grid-cols-[1.25fr_0.75fr_0.75fr]">
+      <div className="relative mx-auto flex h-full max-w-6xl flex-col px-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] pt-7 sm:px-8 sm:py-10 lg:px-8">
+        <div className="grid flex-1 content-start items-start gap-5 md:grid-cols-[1.25fr_0.75fr_0.75fr] md:gap-8">
           <div>
             <button
               type="button"

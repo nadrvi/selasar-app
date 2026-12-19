@@ -26,6 +26,9 @@ import { useNavigate, useLocation } from "react-router-dom";
 import SelasarMap from "../components/SelasarMap";
 import CommunityReviewModal from "../components/CommunityReviewModal";
 import CommunityReviewsSection from "../components/CommunityReviewsSection";
+import { runViewTransition } from "../utils/viewTransition";
+import { safePlaceText } from "../utils/placeText";
+import { openCardBack, closeCardBack } from "../utils/flipCard";
 import {
   logVisit,
   toggleFavorite as toggleFavoriteStore,
@@ -157,7 +160,7 @@ export default function Map() {
     const handleKeyDown = (e) => {
       if (e.key === "Escape") {
         if (selectedLocation) {
-          setSelectedLocation(null);
+          closePlaceModal();
         } else {
           handleBack();
         }
@@ -222,7 +225,7 @@ export default function Map() {
     }
 
     setModalTab("info");
-    setSelectedLocation(loc);
+    runViewTransition(() => setSelectedLocation(loc));
     setHighlightedId(loc.id);
 
     if (shouldScroll && cardRefs.current[loc.id]) {
@@ -232,6 +235,10 @@ export default function Map() {
       });
     }
   }, []);
+
+  const closePlaceModal = () => {
+    runViewTransition(() => setSelectedLocation(null));
+  };
 
   const handleCheckinToggle = async () => {
     const userIdentifier = currentUser?.id || currentUser?.uid || currentUser?.email;
@@ -515,7 +522,7 @@ export default function Map() {
             {/* LEFT: Leaflet Map */}
             <div
               id="selasar-map-section"
-              className="w-full lg:w-[55%] lg:sticky lg:top-6 scroll-mt-6 shrink-0"
+              className="sticky-map-surface w-full lg:w-[55%] lg:sticky lg:top-6 scroll-mt-6 shrink-0"
             >
               <SelasarMap
                 places={filteredLocations}
@@ -597,108 +604,44 @@ export default function Map() {
                       <div
                         key={loc.id}
                         ref={(el) => (cardRefs.current[loc.id] = el)}
-                        onClick={() => {
-                          handleSelectLocation(loc);
-                        }}
-                        className={`bg-white dark:bg-[#2A2521] rounded-[1.75rem] sm:rounded-[2rem] shadow-sm hover:shadow-xl overflow-hidden flex flex-col cursor-pointer group transition-all duration-300 ease-out hover:-translate-y-1 border ${
-                          isSelected
-                            ? "ring-3 ring-[#8B6B4F] border-transparent shadow-lg scale-[1.01]"
-                            : "border-gray-100 dark:border-[#3D342D]"
+                        style={{ viewTransitionName: `place-card-${loc.id}` }}
+                        onClick={() => handleSelectLocation(loc)}
+                        onPointerEnter={openCardBack}
+                        onPointerLeave={closeCardBack}
+                        onMouseEnter={openCardBack}
+                        onMouseLeave={closeCardBack}
+                        className={`place-card-flip place-card-flip-map rounded-[1.75rem] sm:rounded-[2rem] cursor-pointer group ${
+                          isSelected ? "ring-3 ring-[#8B6B4F]" : ""
                         }`}
                       >
-                        <div className="h-44 sm:h-48 overflow-hidden relative bg-[#EBE7DF] dark:bg-[#3D342D]">
-                          <img
-                            src={loc.image || FALLBACK_PLACE_IMG}
-                            alt={loc.name}
-                            loading="lazy"
-                            onError={(e) => {
-                              e.currentTarget.onerror = null;
-                              e.currentTarget.src = FALLBACK_PLACE_IMG;
-                            }}
-                            className="w-full h-full object-cover transition-transform duration-700 ease-in-out group-hover:scale-110"
-                          />
-                          <div className="absolute top-3.5 left-3.5 sm:top-4 sm:left-4 bg-white/95 dark:bg-[#2A2521]/95 backdrop-blur-sm px-2.5 sm:px-3.5 py-0.5 sm:py-1 rounded-full text-[10px] sm:text-xs font-bold text-[#594A42] dark:text-[#F5F2EB] shadow-sm uppercase tracking-wider">
-                            {loc.city}
-                          </div>
-
-                          <div className="absolute top-3.5 right-3.5 sm:top-4 sm:right-4 bg-white/95 dark:bg-[#2A2521]/95 backdrop-blur-sm px-2.5 sm:px-3.5 py-0.5 sm:py-1 rounded-full text-[10px] sm:text-xs font-bold text-[#594A42] dark:text-[#F5F2EB] shadow-sm">
-                            {loc.category}
-                          </div>
-
-                          {/* Card number badge */}
-                          <div className="absolute bottom-2.5 left-3.5 sm:bottom-3 sm:left-4 w-6 h-6 sm:w-7 sm:h-7 rounded-full bg-[#594A42]/80 backdrop-blur-sm flex items-center justify-center text-white text-[10px] sm:text-[11px] font-extrabold shadow-md">
-                            {idx + 1}
-                          </div>
-                        </div>
-
-                        <div className="p-4 sm:p-5 flex flex-col flex-1">
-                          <div className="flex justify-between items-start mb-2 gap-2">
-                            <div className="min-w-0">
-                              <h3 className="text-base sm:text-lg font-extrabold text-[#594A42] dark:text-[#F5F2EB] group-hover:text-[#8B6B4F] dark:group-hover:text-[#C4A876] transition-colors leading-tight truncate">
-                                {loc.name}
-                              </h3>
-                              <div className="flex items-center gap-1.5 text-xs text-gray-500 dark:text-gray-400 mt-0.5 font-medium truncate">
-                                <FaMapMarkerAlt className="text-[#8B6B4F] dark:text-[#C4A876] shrink-0" />
-                                <span className="truncate">
-                                  {loc.distance} dari pusat
-                                </span>
+                        <div className="place-card-flip-inner">
+                          <div className="place-card-flip-front flex flex-col overflow-hidden rounded-[1.75rem] sm:rounded-[2rem] border border-gray-100 bg-white dark:border-[#3D342D] dark:bg-[#2A2521]">
+                            <div className="relative h-44 overflow-hidden bg-[#EBE7DF] sm:h-48 dark:bg-[#3D342D]">
+                              <img src={loc.image || FALLBACK_PLACE_IMG} alt={loc.name} loading="lazy" className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" />
+                              <span className="absolute left-3.5 top-3.5 rounded-full bg-white/95 px-3 py-1 text-[10px] font-bold uppercase text-[#594A42] sm:left-4 sm:top-4 dark:bg-[#2A2521]/95 dark:text-[#F5F2EB]">{loc.city}</span>
+                              <span className="absolute right-3.5 top-3.5 rounded-full bg-white/95 px-3 py-1 text-[10px] font-bold text-[#594A42] sm:right-4 sm:top-4 dark:bg-[#2A2521]/95 dark:text-[#F5F2EB]">{loc.category}</span>
+                              <span className="absolute bottom-3 left-4 flex h-7 w-7 items-center justify-center rounded-full bg-[#594A42]/80 text-[11px] font-extrabold text-white">{idx + 1}</span>
+                            </div>
+                            <div className="flex flex-1 flex-col justify-between p-4 sm:p-5">
+                              <div className="flex items-start justify-between gap-2">
+                                <div className="min-w-0">
+                                  <h3 className="truncate text-base font-extrabold text-[#594A42] sm:text-lg dark:text-[#F5F2EB]">{loc.name}</h3>
+                                  <p className="mt-0.5 flex items-center gap-1.5 text-xs font-medium text-gray-500 dark:text-gray-400"><FaMapMarkerAlt className="shrink-0 text-[#8B6B4F]" />{loc.distance} dari pusat</p>
+                                </div>
+                                <span className="shrink-0 rounded-xl bg-[#EFE7E2] px-2.5 py-1 text-[10px] font-extrabold text-[#594A42] sm:text-xs dark:bg-[#1F1B18] dark:text-[#C4A876]">{loc.match}% Match</span>
                               </div>
-                            </div>
-                            <div className="bg-[#EFE7E2] dark:bg-[#1F1B18] text-[#594A42] dark:text-[#C4A876] px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-xl text-[10px] sm:text-xs font-extrabold whitespace-nowrap shrink-0">
-                              {loc.match}% Match
+                              <p className="mt-2 line-clamp-2 text-xs font-medium leading-relaxed text-gray-600 dark:text-gray-400">{loc.description}</p>
                             </div>
                           </div>
-
-                          <p className="text-xs text-gray-600 dark:text-gray-400 line-clamp-2 mb-3 leading-relaxed font-medium">
-                            {loc.description}
-                          </p>
-
-                          <div className="mt-auto pt-2.5 sm:pt-3 border-t border-gray-100 dark:border-[#3D342D] grid grid-cols-2 gap-2 text-[11px] sm:text-xs text-[#594A42] dark:text-[#F5F2EB]">
-                            <div className="bg-gray-50 dark:bg-[#1F1B18] p-2 sm:p-2.5 rounded-xl">
-                              <p className="flex items-center gap-1 sm:gap-1.5 mb-0.5 text-gray-400 dark:text-gray-500 font-bold text-[10px] sm:text-xs">
-                                <FaPlug className="text-[#8B6B4F] shrink-0" />{" "}
-                                Colokan
-                              </p>
-                              <p className="font-bold text-emerald-700 dark:text-emerald-400 truncate">
-                                {loc.colokanProbability}
-                              </p>
+                          <div className="place-card-flip-back rounded-[1.75rem] sm:rounded-[2rem] border border-[#D9B382]/60 bg-[#594A42] p-5 text-white sm:p-6">
+                            <p className="text-[10px] font-extrabold uppercase tracking-[0.18em] text-[#E8C79F]">Ringkasan Spot</p>
+                            <h3 className="mt-3 text-xl font-extrabold sm:text-2xl">{safePlaceText(loc.name, "Nama tempat belum tersedia")}</h3>
+                            <p className="mt-3 line-clamp-4 text-sm leading-relaxed text-[#F5F2EB]/85">{safePlaceText(loc.description, "Tempat nyaman untuk nugas, berdiskusi, atau menyelesaikan pekerjaan.")}</p>
+                            <div className="mt-auto grid grid-cols-2 gap-2 pt-5 text-xs font-bold">
+                              <div className="rounded-xl bg-white/10 px-3 py-3">🔌 {safePlaceText(loc.colokanProbability, "Data belum tersedia")}</div>
+                              <div className="rounded-xl bg-white/10 px-3 py-3">📶 {safePlaceText(loc.wifiStatus, "WiFi belum tersedia")}</div>
+                              <div className="col-span-2 rounded-xl bg-white/10 px-3 py-3">🔊 {safePlaceText(loc.noiseLevel, "Suasana belum tersedia")}</div>
                             </div>
-                            <div className="bg-gray-50 dark:bg-[#1F1B18] p-2 sm:p-2.5 rounded-xl">
-                              <p className="flex items-center gap-1 sm:gap-1.5 mb-0.5 text-gray-400 dark:text-gray-500 font-bold text-[10px] sm:text-xs">
-                                <FaWifi className="text-[#8B6B4F] shrink-0" />{" "}
-                                WiFi
-                              </p>
-                              <p className="font-bold truncate">
-                                {loc.wifiStatus}
-                              </p>
-                            </div>
-                          </div>
-
-                          <div className="mt-3 flex items-center gap-2">
-                            <button
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                handleFocusOnMap(loc);
-                              }}
-                              className="flex-1 py-2 px-2 sm:px-3 bg-[#E5DFCF] dark:bg-[#332C27] hover:bg-[#d5cebd] dark:hover:bg-[#433731] text-[#594A42] dark:text-[#F5F2EB] rounded-xl text-[11px] sm:text-xs font-bold flex items-center justify-center gap-1 sm:gap-1.5 transition-all cursor-pointer active:scale-95 whitespace-nowrap"
-                            >
-                              <FaCompass
-                                size={11}
-                                className="text-[#8B6B4F] dark:text-[#C4A876] shrink-0"
-                              />
-                              <span>Fokus di Peta</span>
-                            </button>
-
-                            <button
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                handleOpenRoute(loc);
-                              }}
-                              className="flex-1 py-2 px-2 sm:px-3 bg-[#594A42] hover:bg-[#433731] text-white rounded-xl text-[11px] sm:text-xs font-bold flex items-center justify-center gap-1 sm:gap-1.5 transition-all cursor-pointer shadow-xs active:scale-95 whitespace-nowrap"
-                            >
-                              <FaLocationArrow size={9} className="shrink-0" />
-                              <span>Buka Rute</span>
-                            </button>
                           </div>
                         </div>
                       </div>
@@ -714,15 +657,16 @@ export default function Map() {
       {/* MODAL POP-UP DETAIL */}
       {selectedLocation && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#445234]/40 backdrop-blur-sm transition-opacity duration-300 p-3 sm:p-4"
-          onClick={() => setSelectedLocation(null)}
+          className="place-modal-backdrop fixed inset-0 z-50 flex items-center justify-center bg-[#445234]/40 backdrop-blur-sm p-3 sm:p-4"
+          onClick={closePlaceModal}
         >
           <div
-            className="bg-white dark:bg-[#2A2521] rounded-2xl sm:rounded-3xl shadow-2xl overflow-hidden flex flex-col md:flex-row w-full max-w-4xl max-h-[90vh] md:max-h-[85vh] animate-in zoom-in-95 duration-200 relative"
+            style={{ viewTransitionName: `place-card-${selectedLocation.id}` }}
+            className="place-modal-card bg-white dark:bg-[#2A2521] rounded-2xl sm:rounded-3xl shadow-2xl overflow-hidden flex flex-col md:flex-row w-full max-w-4xl max-h-[90vh] md:max-h-[85vh] relative"
             onClick={(e) => e.stopPropagation()}
           >
             <button
-              onClick={() => setSelectedLocation(null)}
+              onClick={closePlaceModal}
               className="absolute top-3 right-3 sm:top-4 sm:right-4 z-20 w-8 h-8 sm:w-10 sm:h-10 bg-white/90 dark:bg-black/60 backdrop-blur-md rounded-full flex items-center justify-center text-gray-600 dark:text-gray-300 hover:bg-[#EFE7E2] dark:hover:bg-[#3D342D] hover:text-[#8B6B4F] dark:hover:text-[#C4A876] hover:rotate-90 transition-all duration-300 shadow-sm cursor-pointer"
             >
               <FaTimes size={15} />
@@ -736,7 +680,7 @@ export default function Map() {
                   e.currentTarget.onerror = null;
                   e.currentTarget.src = FALLBACK_PLACE_IMG;
                 }}
-                className="w-full h-full object-cover"
+                className="place-modal-image w-full h-full object-cover"
               />
               <div className="absolute top-3 left-3 sm:top-4 sm:left-4 flex gap-1.5 sm:gap-2">
                 <span className="px-2.5 sm:px-3.5 py-1 bg-white/90 dark:bg-[#2A2521]/90 backdrop-blur-sm text-[#594A42] dark:text-[#F5F2EB] font-bold text-[10px] sm:text-xs rounded-lg shadow-sm uppercase">

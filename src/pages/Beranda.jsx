@@ -37,6 +37,10 @@ import {
 
 import CommunityReviewModal from "../components/CommunityReviewModal";
 import CommunityReviewsSection from "../components/CommunityReviewsSection";
+import { runViewTransition } from "../utils/viewTransition";
+import { safePlaceText } from "../utils/placeText";
+import { openCardBack, closeCardBack } from "../utils/flipCard";
+import TextSplit from "../components/TextSplit";
 
 const FALLBACK_PLACE_IMG =
   "https://images.unsplash.com/photo-1554118811-1e0d58224f24?auto=format&fit=crop&w=800&q=80";
@@ -83,7 +87,7 @@ function RevealOnScroll({ children, delay = 0 }) {
     <div
       ref={ref}
       style={{ transitionDelay: `${delay}ms` }}
-      className={`transition-all duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+      className={`transition-all duration-700 ease-[var(--ease-smooth-out)] ${
         visible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-8"
       }`}
     >
@@ -441,7 +445,7 @@ export default function Beranda() {
   useEffect(() => {
     const handleKeyDown = (e) => {
       if (e.key === "Escape") {
-        setSelectedPlace(null);
+        closePlaceModal();
         setSelectedBanner(null);
       }
     };
@@ -541,7 +545,11 @@ export default function Beranda() {
     }
 
     setPlaceModalTab("info");
-    setSelectedPlace(place);
+    runViewTransition(() => setSelectedPlace(place));
+  };
+
+  const closePlaceModal = () => {
+    runViewTransition(() => setSelectedPlace(null));
   };
 
   const triggerSearchTransition = (targetQuery) => {
@@ -856,7 +864,11 @@ export default function Beranda() {
               key={headingIndex}
               className="text-2xl md:text-[1.75rem] font-bold text-[#594A42] dark:text-[#F5F2EB] leading-snug animate-fade-in-hint min-h-[2.5rem] md:min-h-[3.5rem]"
             >
-              {headingTexts[headingIndex]}
+              <TextSplit
+                key={headingIndex}
+                text={headingTexts[headingIndex]}
+                stagger={55}
+              />
             </h1>
           </div>
 
@@ -1062,9 +1074,16 @@ export default function Beranda() {
                 <RevealOnScroll key={place.id} delay={(index % 3) * 100}>
                   <div
                     onClick={() => handleSelectPlace(place)}
-                    className="bg-white dark:bg-[#2A2521] rounded-3xl shadow-sm hover:shadow-xl transition-all duration-300 hover:-translate-y-2 overflow-hidden border border-gray-100 dark:border-[#3D342D] flex flex-col cursor-pointer group"
+                    onPointerEnter={openCardBack}
+                    onPointerLeave={closeCardBack}
+                    onMouseEnter={openCardBack}
+                    onMouseLeave={closeCardBack}
+                    style={{ viewTransitionName: `place-card-${place.id}` }}
+                    className="place-card-flip place-card-flip-beranda rounded-3xl cursor-pointer group"
                   >
-                    <div className="h-48 overflow-hidden relative bg-[#EBE7DF] dark:bg-[#3D342D]">
+                    <div className="place-card-flip-inner">
+                      <div className="place-card-flip-front bg-white dark:bg-[#2A2521] rounded-3xl overflow-hidden border border-gray-100 dark:border-[#3D342D] flex flex-col">
+                    <div className="h-56 overflow-hidden relative bg-[#EBE7DF] dark:bg-[#3D342D]">
                       <img
                         src={place.image || FALLBACK_PLACE_IMG}
                         alt={place.name}
@@ -1079,13 +1098,13 @@ export default function Beranda() {
                         {place.city}
                       </div>
                     </div>
-                    <div className="p-6 flex flex-col flex-1">
-                      <div className="flex justify-between items-start mb-3">
-                        <div>
-                          <h3 className="text-xl font-bold text-gray-800 dark:text-[#F5F2EB] group-hover:text-[#594A42] dark:group-hover:text-[#C4A876] transition-colors">
-                            {place.name}
+                    <div className="p-6 flex flex-col justify-center flex-1">
+                      <div className="flex justify-between items-start gap-3">
+                        <div className="min-w-0">
+                          <h3 className="text-xl font-bold text-gray-800 dark:text-[#F5F2EB] group-hover:text-[#594A42] dark:group-hover:text-[#C4A876] transition-colors truncate">
+                            {safePlaceText(place.name, "Nama tempat belum tersedia")}
                           </h3>
-                          <p className="text-sm text-green-700 dark:text-green-400 font-medium mt-0.5">
+                          <p className="text-sm text-green-700 dark:text-green-400 font-medium mt-1">
                             {place.overthinkingStatus}
                           </p>
                         </div>
@@ -1101,7 +1120,7 @@ export default function Beranda() {
                               ? "Hapus dari favorit"
                               : "Simpan ke favorit"
                           }
-                          className={`w-11 h-11 shrink-0 ml-3 rounded-xl flex items-center justify-center transition-all duration-300 active:scale-95 focus-visible:ring-2 focus-visible:ring-[#8B6B4F] ${
+                          className={`w-11 h-11 shrink-0 rounded-xl flex items-center justify-center transition-all duration-300 active:scale-95 focus-visible:ring-2 focus-visible:ring-[#8B6B4F] ${
                             favorites.has(place.id)
                               ? "bg-[#594A42] text-white shadow-md"
                               : "bg-[#F3EFEA] dark:bg-[#332C27] text-[#594A42] dark:text-[#C4A876] hover:bg-[#EBE7DF] dark:hover:bg-[#40362F]"
@@ -1114,27 +1133,24 @@ export default function Beranda() {
                           )}
                         </button>
                       </div>
-
-                      <div className="grid grid-cols-2 gap-y-3 gap-x-2 text-sm text-gray-600 dark:text-gray-300 mt-auto bg-gray-50 dark:bg-[#1F1B18] p-4 rounded-2xl group-hover:bg-[#F5F2EB] dark:group-hover:bg-[#332C27] transition-colors">
-                        <div className="flex items-center gap-2">
-                          <span className="text-lg">🔊</span>{" "}
-                          <span className="font-medium">
-                            {place.noiseLevel || "Belum ada data"}
-                          </span>
-                        </div>
-                        <div className="flex items-center gap-2">
-                          <span className="text-lg">📶</span>{" "}
-                          <span className="font-medium">
-                            {place.wifiStatus || "Belum ada data"}
-                          </span>
-                        </div>
-                        <div className="flex items-center gap-2 col-span-2 border-t border-gray-200 dark:border-[#3D342D] pt-2 mt-1">
-                          <span className="text-lg">👥</span>{" "}
-                          <span className="font-medium">
-                            {place.visitors == null
-                              ? "Data pengunjung belum tersedia"
-                              : `${place.visitors} Orang lagi nugas`}
-                          </span>
+                    </div>
+                      </div>
+                      <div className="place-card-flip-back rounded-3xl border border-[#D9B382]/60 bg-[#594A42] p-6 text-white">
+                        <p className="text-[10px] font-extrabold uppercase tracking-[0.18em] text-[#E8C79F]">
+                          Ringkasan Spot
+                        </p>
+                        <h3 className="mt-3 text-2xl font-extrabold">
+                          {safePlaceText(place.name, "Nama tempat belum tersedia")}
+                        </h3>
+                        <p className="mt-3 line-clamp-4 text-sm leading-relaxed text-[#F5F2EB]/85">
+                          {safePlaceText(place.description, safePlaceText(place.overthinkingStatus, "Tempat nyaman untuk nugas, berdiskusi, dan menyelesaikan pekerjaan."))}
+                        </p>
+                        <div className="mt-auto grid grid-cols-2 gap-2 pt-5 text-xs font-bold">
+                          <div className="rounded-xl bg-white/10 px-3 py-3">🔊 {safePlaceText(place.noiseLevel, "Suasana belum tersedia")}</div>
+                          <div className="rounded-xl bg-white/10 px-3 py-3">📶 {safePlaceText(place.wifiStatus, "WiFi belum tersedia")}</div>
+                          <div className="col-span-2 rounded-xl bg-white/10 px-3 py-3">
+                            👥 {place.visitors == null ? "Data pengunjung" : `${place.visitors} orang nugas`}
+                          </div>
                         </div>
                       </div>
                     </div>
@@ -1176,15 +1192,16 @@ export default function Beranda() {
 
       {selectedPlace && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#445234]/40 backdrop-blur-sm transition-opacity duration-300 px-4"
-          onClick={() => setSelectedPlace(null)}
+          className="place-modal-backdrop fixed inset-0 z-50 flex items-center justify-center bg-[#445234]/40 backdrop-blur-sm px-4"
+          onClick={closePlaceModal}
         >
           <div
-            className="bg-white dark:bg-[#2A2521] rounded-3xl shadow-2xl overflow-hidden flex flex-col md:flex-row w-full max-w-4xl max-h-[90vh] md:max-h-[85vh] animate-scale-in relative border border-gray-100 dark:border-[#3D342D]"
+            style={{ viewTransitionName: `place-card-${selectedPlace.id}` }}
+            className="place-modal-card bg-white dark:bg-[#2A2521] rounded-3xl shadow-2xl overflow-hidden flex flex-col md:flex-row w-full max-w-4xl max-h-[90vh] md:max-h-[85vh] relative border border-gray-100 dark:border-[#3D342D]"
             onClick={(e) => e.stopPropagation()}
           >
             <button
-              onClick={() => setSelectedPlace(null)}
+              onClick={closePlaceModal}
               className="absolute top-4 right-4 z-20 w-10 h-10 bg-white/80 dark:bg-black/40 backdrop-blur-md rounded-full flex items-center justify-center text-gray-600 dark:text-gray-300 hover:bg-[#EFE7E2] dark:hover:bg-[#3D342D] hover:text-[#8B6B4F] dark:hover:text-[#C4A876] hover:rotate-90 transition-all duration-300 shadow-sm cursor-pointer"
             >
               <FaTimes size={18} />
@@ -1197,7 +1214,7 @@ export default function Beranda() {
                   e.currentTarget.onerror = null;
                   e.currentTarget.src = FALLBACK_PLACE_IMG;
                 }}
-                className="w-full h-full object-cover"
+                className="place-modal-image w-full h-full object-cover"
               />
               <div className="absolute top-4 left-4 flex gap-2">
                 <span className="px-3 py-1 bg-white/90 dark:bg-[#2A2521]/90 backdrop-blur-sm text-[#594A42] dark:text-[#F5F2EB] font-bold text-xs rounded-lg shadow-sm uppercase">

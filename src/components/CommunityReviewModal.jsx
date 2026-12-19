@@ -208,7 +208,7 @@ export default function CommunityReviewModal({
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="px-6 py-5 border-b border-gray-100 dark:border-[#3D342D] flex items-center justify-between sticky top-0 bg-white/90 dark:bg-[#2A2521]/90 backdrop-blur-md z-10">
+        <div className="sticky-header-surface px-6 py-5 border-b border-gray-100 dark:border-[#3D342D] flex items-center justify-between sticky top-0 bg-white/90 dark:bg-[#2A2521]/90 backdrop-blur-md z-10">
           <div>
             <div className="flex items-center gap-2">
               <span className="text-xs font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-[#8B6B4F]/10 text-[#8B6B4F] dark:bg-[#C4A876]/20 dark:text-[#C4A876]">
@@ -520,7 +520,7 @@ export default function CommunityReviewModal({
               </div>
 
               {/* Submit Buttons */}
-              <div className="pt-4 border-t border-gray-100 dark:border-[#3D342D] flex items-center justify-end gap-3 sticky bottom-0 bg-white dark:bg-[#2A2521] py-3">
+              <div className="sticky-footer-surface pt-4 border-t border-gray-100 dark:border-[#3D342D] flex items-center justify-end gap-3 sticky bottom-0 bg-white dark:bg-[#2A2521] py-3">
                 <button
                   type="button"
                   onClick={onClose}

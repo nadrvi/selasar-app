@@ -36,12 +36,258 @@
   }
 }
 
+@keyframes placeModalBackdropIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+  @keyframes placeModalCardIn {
+    from {
+      opacity: 0;
+      transform: translateY(28px) rotateX(-7deg) rotateY(2deg) translateZ(-28px) scale(0.94);
+    }
+    60% {
+      opacity: 1;
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0) rotateX(0) rotateY(0) translateZ(0) scale(1);
+    }
+  }
+
+  @keyframes placeModalImageIn {
+    from {
+      opacity: 0;
+      transform: scale(1.08);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+
+  @keyframes placeModalContentIn {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .place-modal-backdrop {
+    animation: placeModalBackdropIn 260ms var(--ease-smooth-out) both;
+    backdrop-filter: blur(8px);
+  }
+
+  .place-modal-card {
+    transform-origin: 50% 100%;
+    animation: placeModalCardIn 520ms var(--ease-modal) both;
+    will-change: transform, opacity;
+  }
+
+  .place-modal-image {
+    animation: placeModalImageIn 700ms var(--ease-modal) both;
+    will-change: transform, opacity;
+  }
+
+  .place-modal-card > .flex-1 {
+    animation: placeModalContentIn 480ms 120ms var(--ease-smooth-out) both;
+  }
+
+  @keyframes textSplitWordIn {
+    from {
+      opacity: 0;
+      transform: translateY(0.55em) rotateX(-18deg);
+      filter: blur(3px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0) rotateX(0);
+      filter: blur(0);
+    }
+  }
+
+  @keyframes textSplitCharIn {
+    from {
+      opacity: 0;
+      transform: translateY(0.7em) scale(0.96);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  }
+
+  .text-split {
+    perspective: 800px;
+  }
+
+  .text-split-word,
+  .text-split-char {
+    display: inline-block;
+    transform-origin: 50% 100%;
+    animation: textSplitWordIn 620ms var(--ease-modal) both;
+    animation-delay: calc(var(--text-index) * var(--text-stagger));
+    will-change: transform, opacity, filter;
+  }
+
+  .text-split-char {
+    animation-name: textSplitCharIn;
+  }
+
+  .text-split-char--space {
+    width: 0.25em;
+  }
+
+  .place-card-flip {
+    position: relative;
+    perspective: 1400px;
+  }
+
+  .place-card-flip-beranda {
+    height: 340px;
+  }
+
+  .place-card-flip-map {
+    height: 360px;
+  }
+
+  .place-card-flip-search {
+    height: 250px;
+  }
+
+  .place-card-flip-inner {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    transform-style: preserve-3d;
+    -webkit-transform-style: preserve-3d;
+    transition:
+      transform 620ms var(--ease-modal),
+      filter 620ms var(--ease-smooth-out);
+    will-change: transform;
+  }
+
+  .place-card-flip-front,
+  .place-card-flip-back {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+  }
+
+  .place-card-flip-front {
+    transform: rotateY(0deg) translateZ(0);
+    pointer-events: auto;
+    z-index: 2;
+  }
+
+  .place-card-flip-back {
+    display: flex;
+    flex-direction: column;
+    transform: rotateY(180deg) translateZ(0);
+    overflow-y: auto;
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  .place-card-flip.is-flipped .place-card-flip-inner,
+  .place-card-flip:hover .place-card-flip-inner,
+  .place-card-flip:focus-within .place-card-flip-inner {
+    transform: rotateY(180deg);
+  }
+
+  .place-card-flip.is-flipped .place-card-flip-front,
+  .place-card-flip:hover .place-card-flip-front,
+  .place-card-flip:focus-within .place-card-flip-front {
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  .place-card-flip.is-flipped .place-card-flip-back,
+  .place-card-flip:hover .place-card-flip-back,
+  .place-card-flip:focus-within .place-card-flip-back {
+    pointer-events: auto;
+    z-index: 3;
+  }
+
+  .place-card-flip:hover,
+  .place-card-flip:focus-within {
+    z-index: 20;
+  }
+
+  .place-card-flip img {
+    transition:
+      transform 520ms var(--ease-modal),
+      filter 260ms var(--ease-smooth-out);
+  }
+
+  .place-modal-card {
+    transform-style: preserve-3d;
+    perspective: 1200px;
+  }
+
+  .sticky-header,
+  .sticky-header-surface,
+  .sticky-footer-surface,
+  .sticky-map-surface {
+    transition:
+      transform 420ms var(--ease-smooth-out),
+      padding 420ms var(--ease-smooth-out),
+      box-shadow 420ms var(--ease-smooth-out),
+      border-color 420ms var(--ease-smooth-out),
+      background-color 420ms var(--ease-smooth-out);
+    will-change: box-shadow, transform;
+  }
+
+  .sticky-header--stuck {
+    padding-top: 0.625rem;
+    padding-bottom: 0.625rem;
+    box-shadow: 0 10px 28px rgba(89, 74, 66, 0.12);
+  }
+
+  .dark .sticky-header--stuck {
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.28);
+  }
+
+  .sticky-header-surface {
+    box-shadow: 0 1px 0 rgba(89, 74, 66, 0.04);
+  }
+
+  .sticky-footer-surface {
+    box-shadow: 0 -10px 24px rgba(89, 74, 66, 0.06);
+    z-index: 10;
+  }
+
+  .sticky-map-surface {
+    transform: translateZ(0);
+    border-radius: 1.75rem;
+  }
+
+  @media (max-width: 767px) {
+    .place-modal-card {
+      transform-origin: 50% 100%;
+    }
+  }
+
 /* ==========================================
    2. TAILWIND V4 THEME CONFIGURATION
    ========================================== */
 @theme {
   /* Transition Easings */
   --ease-smooth: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-smooth-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-modal: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-bounce-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
 
   /* Animations Reference */
@@ -130,27 +376,39 @@
 
 ::view-transition-group(selasar-search-bar) {
   animation-duration: 0.38s;
-  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  animation-timing-function: var(--ease-modal);
   overflow: hidden;
 }
 
 ::view-transition-old(selasar-search-bar),
 ::view-transition-new(selasar-search-bar) {
   animation-duration: 0.38s;
-  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  animation-timing-function: var(--ease-modal);
   height: 100%;
   overflow: clip;
 }
 
 ::view-transition-group(selasar-logo) {
   animation-duration: 0.38s;
-  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  animation-timing-function: var(--ease-modal);
+}
+
+::view-transition-group(*) {
+  animation-duration: 0.58s;
+  animation-timing-function: var(--ease-modal);
+}
+
+::view-transition-old(*),
+::view-transition-new(*) {
+  mix-blend-mode: normal;
+  animation-duration: 0.58s;
+  animation-timing-function: var(--ease-modal);
 }
 
 ::view-transition-old(selasar-logo),
 ::view-transition-new(selasar-logo) {
   animation-duration: 0.38s;
-  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  animation-timing-function: var(--ease-modal);
 }
 
 ::view-transition-old(root) {
@@ -166,6 +424,41 @@
   ::view-transition-old(*),
   ::view-transition-new(*) {
     animation: none !important;
+  }
+
+  .place-modal-backdrop,
+  .place-modal-card,
+  .place-modal-image,
+  .place-modal-card > .flex-1,
+  .text-split-word,
+  .text-split-char {
+    animation: none !important;
+  }
+
+  .text-split-word,
+  .text-split-char {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+
+  .place-card-flip-inner,
+  .place-card-flip-inner img {
+    transform: none !important;
+  }
+
+  .place-card-flip-back {
+    display: none;
+  }
+}
+
+@media (hover: none), (pointer: coarse) {
+  .place-card-flip-inner {
+    transform: none !important;
+  }
+
+  .place-card-flip-back {
+    display: none;
   }
 }
 

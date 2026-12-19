@@ -5,6 +5,7 @@ import textLogo from "../assets/text-logo.png";
 import Daun from "../assets/Daun.png";
 import DaunBawah from "../assets/Daun_half.png";
 import CinematicFooter from "../components/CinematicFooter";
+import TextSplit from "../components/TextSplit";
 import { fetchPlaces } from "../services/api";
 import {
   FaPlug,
@@ -466,12 +467,15 @@ export default function Landing() {
         </header>
       </div>
 
-      <main className="relative z-10 mb-[520px] rounded-b-[2rem] border-b border-white/10 bg-[#EBE7DF] pt-1 shadow-[0_24px_60px_rgba(31,27,24,0.18)] sm:mb-[420px] sm:rounded-b-[3rem] dark:bg-[#1F1B18]">
+      <main className="relative z-10 mb-[620px] rounded-b-[2rem] border-b border-white/10 bg-[#EBE7DF] pt-1 shadow-[0_24px_60px_rgba(31,27,24,0.18)] sm:mb-[420px] sm:rounded-b-[3rem] dark:bg-[#1F1B18]">
         {/* HERO SECTION */}
         <section className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 sm:pt-16 pb-20 grid md:grid-cols-2 gap-8 md:gap-12 items-center">
           <RevealOnScroll>
             <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold text-[#594A42] dark:text-[#F5F2EB] leading-[1.15] mb-6 mt-20 tracking-tight">
-              Temukan Sudut Nugas yang Pas, Kapan Aja
+              <TextSplit
+                text="Temukan Sudut Nugas yang Pas, Kapan Aja"
+                stagger={48}
+              />
             </h1>
             {/* QUICK SEARCH BAR */}
             <form

@@ -264,6 +264,8 @@ export default function Settings() {
   const { darkMode, toggleDarkMode: toggleDarkModeGlobal, theme } = useTheme();
   const [isLoaded, setIsLoaded] = useState(false);
   const [isExiting, setIsExiting] = useState(false);
+  const [headerStuck, setHeaderStuck] = useState(false);
+  const headerSentinelRef = useRef(null);
 
   // Toggle state untuk UI Pengaturan
   const [notifEnabled, setNotifEnabled] = useState(true);
@@ -298,6 +300,18 @@ export default function Settings() {
   useEffect(() => {
     const timer = setTimeout(() => setIsLoaded(true), 50);
     return () => clearTimeout(timer);
+  }, []);
+
+  useEffect(() => {
+    const sentinel = headerSentinelRef.current;
+    if (!sentinel) return;
+
+    const observer = new IntersectionObserver(
+      ([entry]) => setHeaderStuck(!entry.isIntersecting),
+      { threshold: 0, rootMargin: "-1px 0px 0px 0px" },
+    );
+    observer.observe(sentinel);
+    return () => observer.disconnect();
   }, []);
 
   useEffect(() => {
@@ -571,8 +585,11 @@ export default function Settings() {
         )}
 
       {/* Header */}
+      <div ref={headerSentinelRef} className="h-px" aria-hidden="true" />
       <header
-        className={`sticky top-0 z-50 ${theme.headerBg} backdrop-blur-md px-4 sm:px-6 py-3 sm:py-5 flex items-center gap-3 sm:gap-4 shadow-sm transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+        className={`sticky-header sticky top-0 z-50 ${theme.headerBg} backdrop-blur-md px-4 sm:px-6 py-3 sm:py-5 flex items-center gap-3 sm:gap-4 transition-[padding,box-shadow,background-color,transform,opacity] duration-500 ease-[var(--ease-smooth-out)] ${
+          headerStuck ? "sticky-header--stuck shadow-md" : "shadow-sm"
+        } ${
           isLoaded ? "translate-y-0 opacity-100" : "-translate-y-4 opacity-0"
         }`}
       >
